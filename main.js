@@ -533,7 +533,7 @@ class CalculatorView extends LitElement {
 
   renderAnaphylaxis() {
     return html`
-      <div class="ana-dev">Under utvikling – ikke kvalitetssikret</div>
+      <div class="dev-banner">Under utvikling</div>
       <div class="ana-alert">
         <strong>Fjern mulig allergen</strong>
         <span>Stans infusjon av mistenkt medikament</span>
@@ -637,7 +637,7 @@ class CalculatorView extends LitElement {
       ${this._calculations.length === 0
         ? html`
              <img class="logo" src="/media/logo.svg">
-            <div class="label">UNDER UTVIKLING - IKKE KVALITETSSIKRET - BRUK MED VARSOMHET</div>
+            <div class="dev-banner">Under utvikling – ikke kvalitetssikret – bruk med varsomhet</div>
             <div class="label">Velg alder, vekt og eventuelt % 2. og 3. grads forbrenning over (vekt estimeres hvis ikke oppgitt)</div>
             <div class="label">-> Trykk på den blå knappen for å kalkulere (alle verdier kan oppdateres senere) </div>
             <div class="label">Dette er kun et hjelpemiddel. Oppgitte verdier er veiledende, og feil kan forekomme</div>
@@ -757,9 +757,9 @@ class CalculatorView extends LitElement {
               <!-- Tab 3: Stans content -->
               ${this._selectedTab === 2
         ? html`
-
+              <div class="dev-banner">Under utvikling</div>
               <a class="sloyfe-button" href="sloyfe.html?weight=${this._weight || this._estWeight}&ageMonths=${this._ageMonths || ''}">
-                Start sløyfeguide (under utvikling)
+                Start sløyfeguide
               </a>
               <output class="flex big">
                 ${this._cpr.map(item => {
@@ -1212,9 +1212,10 @@ class CalculatorView extends LitElement {
           padding: 10px;
           border-bottom: 2px solid rgba(255, 255, 255, 0.1)
         }
-        .ana-dev {
+        .dev-banner {
           width: 100%;
           box-sizing: border-box;
+          margin: 0.5rem 0;
           padding: 0.5rem;
           border: 1px dashed #ffeb3b;
           border-radius: 0.7rem;
