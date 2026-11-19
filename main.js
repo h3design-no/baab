@@ -56,10 +56,8 @@ const {
   VECURONIUM
 } = drugs;
 
-///////////////////////////////////////////
-
-
-
+// Kalkuler-ikonet (brukes i knappen og i «trykk kalkuler»-meldingen)
+const calcIcon = html`<svg enable-background="new 0 0 24 24" height="24" viewBox="0 0 24 24" width="24"><g><rect fill="none" height="24" width="24"/></g><g><path d="M19,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M13.03,7.06L14.09,6l1.41,1.41 L16.91,6l1.06,1.06l-1.41,1.41l1.41,1.41l-1.06,1.06L15.5,9.54l-1.41,1.41l-1.06-1.06l1.41-1.41L13.03,7.06z M6.25,7.72h5v1.5h-5 V7.72z M11.5,16h-2v2H8v-2H6v-1.5h2v-2h1.5v2h2V16z M18,17.25h-5v-1.5h5V17.25z M18,14.75h-5v-1.5h5V14.75z"/></g></svg>`;
 
 /////////////////////////////////////////
 
@@ -72,6 +70,7 @@ class CalculatorView extends LitElement {
       _calculations: { type: Array },
       _vitals: { type: Array },
       _selectedTab: { type: Number },
+      _stale: { type: Boolean },
       _cpr: { type: Array },
       _airwayOverview: { type: Array },
       _eliminations: { type: Array },
@@ -108,6 +107,7 @@ class CalculatorView extends LitElement {
     this._anaStabilized = [];
     this._drugs = [];
     this._selectedTab = 0; // Initially select the first tab
+    this._stale = false; // true når input er endret etter siste kalkulering
     //////////
 
     /////////
@@ -289,10 +289,15 @@ class CalculatorView extends LitElement {
 
   }
   _clearCalculations() {
-    this._calculations = [];
+    // Etter første kalkulering: skjul gamle verdier og be om ny kalkulering
+    if (this._calculations.length) this._stale = true;
+  }
+  _recalculate() {
+    this.shadowRoot.getElementById('formCalc').requestSubmit();
   }
   _btnSubmit(e) {
     e.preventDefault();
+    this._stale = false;
 
     const formData = new FormData(e.target);
     const months = formData.get('age');
@@ -610,6 +615,7 @@ class CalculatorView extends LitElement {
               type="number"
               name="burn"
               placeholder="%"
+              @input="${this._clearCalculations}"
             />
             </div>
           </div>
@@ -625,7 +631,7 @@ class CalculatorView extends LitElement {
   </div>
        
         <button type="submit" class="calc-submit" id="calc-submit">
-          <svg enable-background="new 0 0 24 24" height="24" viewBox="0 0 24 24" width="24"><g><rect fill="none" height="24" width="24"/></g><g><path d="M19,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M13.03,7.06L14.09,6l1.41,1.41 L16.91,6l1.06,1.06l-1.41,1.41l1.41,1.41l-1.06,1.06L15.5,9.54l-1.41,1.41l-1.06-1.06l1.41-1.41L13.03,7.06z M6.25,7.72h5v1.5h-5 V7.72z M11.5,16h-2v2H8v-2H6v-1.5h2v-2h1.5v2h2V16z M18,17.25h-5v-1.5h5V17.25z M18,14.75h-5v-1.5h5V14.75z"/></g></svg>
+          ${calcIcon}
         </button>
       </form>
     `;
@@ -659,8 +665,15 @@ class CalculatorView extends LitElement {
 
       <!-- Tab content -->
       <div class="tab-content">
+        ${this._stale ? html`
+          <div class="stale-notice">
+            Verdiene er ikke oppdatert. Trykk
+            <button type="button" class="stale-icon" aria-label="Kalkuler" @click="${this._recalculate}">${calcIcon}</button>
+            for å kalkulere på nytt.
+          </div>
+        ` : ''}
         <!-- Tab 1: Oversikt content -->
-        ${this._selectedTab === 0
+        ${!this._stale && this._selectedTab === 0
         ? html`
               <output class="flex">
                 ${this._vitals.map(item => {
@@ -724,7 +737,7 @@ class CalculatorView extends LitElement {
 
   
         <!-- Tab 2: Akutt content -->
-        ${this._selectedTab === 1
+        ${!this._stale && this._selectedTab === 1
         ? html`
           <output class="flex">
           ${this._vitals.map(item => {
@@ -755,7 +768,7 @@ class CalculatorView extends LitElement {
       }
 
               <!-- Tab 3: Stans content -->
-              ${this._selectedTab === 2
+              ${!this._stale && this._selectedTab === 2
         ? html`
               <div class="dev-banner">Under utvikling</div>
               <a class="sloyfe-button" href="sloyfe.html?weight=${this._weight || this._estWeight}&ageMonths=${this._ageMonths || ''}">
@@ -843,7 +856,7 @@ class CalculatorView extends LitElement {
       }
 
               <!-- Tab 4: Brannskade content -->
-              ${this._selectedTab === 3
+              ${!this._stale && this._selectedTab === 3
         ? html`
               <output class="flex">
                 ${this._vitals.map(item => {
@@ -896,10 +909,10 @@ class CalculatorView extends LitElement {
       }
 
               <!-- Tab 6: Anafylaksi content -->
-              ${this._selectedTab === 5 ? this.renderAnaphylaxis() : ''}
+              ${!this._stale && this._selectedTab === 5 ? this.renderAnaphylaxis() : ''}
 
                     <!-- Tab 5: Medisiner content -->
-                    ${this._selectedTab === 4
+                    ${!this._stale && this._selectedTab === 4
         ? html`
               <output class="grid">
                 ${this._drugs.map(item => {
@@ -1211,6 +1224,22 @@ class CalculatorView extends LitElement {
           font-size: 1.1rem;
           padding: 10px;
           border-bottom: 2px solid rgba(255, 255, 255, 0.1)
+        }
+        .stale-notice {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          gap: 0.4rem;
+          padding: 2rem 1rem;
+          color: #fff;
+          font-size: 1.1rem;
+          text-align: center;
+        }
+        .stale-notice svg {
+          width: 2.4rem;
+          height: 2.4rem;
+          vertical-align: middle;
         }
         .dev-banner {
           width: 100%;
