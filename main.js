@@ -12,7 +12,9 @@ import { drugs } from './drugList.js';
 
 const {
   ADRENALIN,
+  ADRENALIN_IM,
   ADRENALIN_STANS,
+  HYDROKORTISON,
   AMIODARON1,
   AMIODARON2,
   ALFENTANIL,
@@ -98,6 +100,12 @@ class CalculatorView extends LitElement {
     this._cpr_cordarone2 = [];
     this._burn = [];
     this._burnDrugs = [];
+    this._anaVitals = [];
+    this._anaAdrenalin = [];
+    this._anaBreathing = [];
+    this._anaStridor = [];
+    this._anaCirculation = [];
+    this._anaStabilized = [];
     this._drugs = [];
     this._selectedTab = 0; // Initially select the first tab
     //////////
@@ -423,6 +431,34 @@ class CalculatorView extends LitElement {
       calc.drug(BUPIVACAIN)
     ];
 
+    this._anaVitals = [
+      ...calc.respiratoryVitals(),
+      ...calc.cardiovascularVitals(),
+      ...calc.anaphylaxisHypotension()
+    ];
+
+    this._anaAdrenalin = [
+      calc.drug(ADRENALIN_IM),
+      calc.anaphylaxisAutoinjector()
+    ];
+
+    this._anaBreathing = [
+      ...calc.anaphylaxisSalbutamol()
+    ];
+
+    this._anaStridor = [
+      ...calc.anaphylaxisStridor()
+    ];
+
+    this._anaCirculation = [
+      calc.anaphylaxisFluid()
+    ];
+
+    this._anaStabilized = [
+      calc.anaphylaxisDexchlorpheniramine(),
+      calc.drug(HYDROKORTISON)
+    ];
+
     this._drugs = [
       calc.drug(ADRENALIN),
       calc.drug(ALFENTANIL),
@@ -439,6 +475,7 @@ class CalculatorView extends LitElement {
       calc.drug(FENTANYL),
       calc.drug(FIBRINOGEN),
       calc.drug(GLYCOPYRRON),
+      calc.drug(HYDROKORTISON),
       calc.drug(IBUPROFEN),
       calc.drug(KETAMIN),
       calc.drug(KETAMIN_N),
@@ -472,6 +509,80 @@ class CalculatorView extends LitElement {
   }
 
 
+
+  _renderDrugRows(items) {
+    return items.map(item => html`
+      <div class="drug-label ${item.class}" @click="${() => this.openDialog(item.dialogText, item.title, item.class)}">
+        <span class="text-background">${item.title}</span>
+      </div>
+      <div class="drug-dose ${item.class}">${item.dose}</div>
+      <div class="drug-dose ${item.class}">${item.dose_volume}</div>
+      <div class="drug-dose ${item.class}">${item.formula}</div>
+      <div class="line"></div>
+    `);
+  }
+
+  _renderFigures(items) {
+    return items.map(item => html`
+      <figure class="${item.class}">
+        <figcaption>${item.title}</figcaption>
+        <span>${item.dose}</span>
+      </figure>
+    `);
+  }
+
+  renderAnaphylaxis() {
+    return html`
+      <div class="ana-dev">Under utvikling – ikke kvalitetssikret</div>
+      <div class="ana-alert">
+        <strong>Fjern mulig allergen</strong>
+        <span>Stans infusjon av mistenkt medikament</span>
+      </div>
+      <div class="ana-check">Sjekk: luftveier/respirasjon · sirkulasjon · bevissthetsnivå · hud</div>
+      <output class="flex">${this._renderFigures(this._anaVitals)}</output>
+
+      <div class="ana-step"><span class="ana-num">1</span>Adrenalin 1 mg/ml i.m. i midtre ytre lår</div>
+      <output class="grid">${this._renderDrugRows(this._anaAdrenalin)}</output>
+      <ul class="ana-list">
+        <li><b>Gjenta adrenalin</b> (samme dose) etter 5–10 min ved manglende effekt eller forverring</li>
+        <li><b>Adrenalin i.v.</b> kun av helsepersonell med erfaring i bruk og titrering av vasopressor i klinisk praksis – bruk da katastrofeadrenalin (0,1 mg/ml) eller fortynnet adrenalin, aldri 1 mg/ml ufortynnet</li>
+        <li><b>Tilkall hjelp</b> (stansteam) · ved hjertestans: start HLR</li>
+        <li><b>Gi oksygen</b> 100 % på maske med reservoar</li>
+        <li><b>Etabler i.v./i.o.-tilgang</b></li>
+        <li><b>Optimalt leie:</b> flatt ryggleie med hevede ben ved lavt BT · hevet overkropp ved uttalte pustevansker · stabilt sideleie ved bevisstløshet</li>
+      </ul>
+
+      <div class="ana-step"><span class="ana-num">2</span>Noter</div>
+      <ul class="ana-list">
+        <li>Klokkeslett · symptomer · BT / puls / SpO₂ / andre målte parametre</li>
+      </ul>
+
+      <div class="ana-step"><span class="ana-num">3</span>Mulig tilleggsbehandling</div>
+      <output class="grid">
+        <div class="subheader">Pusteproblemer – bronkospasme / pipelyder</div>
+        ${this._renderDrugRows(this._anaBreathing)}
+        <div class="subheader">Inspiratorisk stridor / luftveisødem (β2-agonist virker ikke)</div>
+        ${this._renderDrugRows(this._anaStridor)}
+        <div class="subheader">Lavt blodtrykk – væskebolus</div>
+        ${this._renderDrugRows(this._anaCirculation)}
+      </output>
+      <ul class="ana-list">
+        <li>Vurder intubasjon ved uttalt stridor eller respirasjonsstans</li>
+        <li>Vasoaktiva (intensiv) kan være aktuelt etter totalt 3 doser adrenalin i.m. og manglende effekt av gjentatte væskestøt</li>
+      </ul>
+
+      <div class="ana-step"><span class="ana-num">4</span>Når pasienten er stabilisert</div>
+      <output class="grid">${this._renderDrugRows(this._anaStabilized)}</output>
+      <ul class="ana-list">
+        <li><b>Noter mistenkt utløser</b></li>
+        <li><b>Blodprøver:</b> akutt anafylaksipakke (tryptase) 1–4 t etter start, oppfølgingsprøver etter 12–24 t</li>
+        <li><b>Observasjon:</b> anbefalt 24 t (bifasisk forløp). Minimum 6 t ved rask og god respons</li>
+        <li><b>Dokumenter</b> (kjernejournal, avvik i Achilles, RELIS ved legemiddelreaksjon) og <b>henvis til utredning</b></li>
+      </ul>
+      <div class="ana-source">Kilder: eHåndbok OUS dok-ID 145781 v2 · Anafylaksiplakat OUS · Pediatriveileder NBF (deksklorfeniramin, hypotensjon)</div>
+      <dialog></dialog>
+    `;
+  }
 
   renderForm() {
     return html`
@@ -540,6 +651,7 @@ class CalculatorView extends LitElement {
         <button class="${this._selectedTab === 0 ? 'selected' : ''}" @click="${() => this.selectTab(0)}">Oversikt</button>
         <button class="${this._selectedTab === 1 ? 'selected' : ''}" @click="${() => this.selectTab(1)}">Akutt</button>
         <button class="${this._selectedTab === 2 ? 'selected' : ''}" @click="${() => this.selectTab(2)}">Stans</button>
+        <button class="${this._selectedTab === 5 ? 'selected' : ''}" @click="${() => this.selectTab(5)}">Anafylaksi</button>
         <button class="${this._selectedTab === 3 ? 'selected' : ''}" @click="${() => this.selectTab(3)}">Brann</button>
         <button class="${this._selectedTab === 4 ? 'selected' : ''}" @click="${() => this.selectTab(4)}">Medisiner</button>
         <!-- Add more tab buttons as needed -->
@@ -783,6 +895,9 @@ class CalculatorView extends LitElement {
         : ''
       }
 
+              <!-- Tab 6: Anafylaksi content -->
+              ${this._selectedTab === 5 ? this.renderAnaphylaxis() : ''}
+
                     <!-- Tab 5: Medisiner content -->
                     ${this._selectedTab === 4
         ? html`
@@ -901,8 +1016,9 @@ class CalculatorView extends LitElement {
   
         .tab-buttons button {
           flex: 1;
+          min-width: 0;
           margin: 0px 1px;
-          padding: 1.2rem 1.2rem;
+          padding: 1.2rem 0.4rem;
           font-size: 1.4rem;
           color: white; /* Set tab text color to white */
           background-color: rgba(255, 255, 255, 0.06);
@@ -1096,6 +1212,83 @@ class CalculatorView extends LitElement {
           padding: 10px;
           border-bottom: 2px solid rgba(255, 255, 255, 0.1)
         }
+        .ana-dev {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 0.5rem;
+          border: 1px dashed #ffeb3b;
+          border-radius: 0.7rem;
+          color: #ffeb3b;
+          text-align: center;
+          font-size: 0.9rem;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+        }
+        .ana-alert {
+          width: 100%;
+          box-sizing: border-box;
+          margin: 0.5rem 0;
+          padding: 1rem;
+          border-radius: 0.7rem;
+          background-color: #ef5350;
+          color: #fff;
+          text-align: center;
+        }
+        .ana-alert strong {
+          display: block;
+          font-size: 1.5rem;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+        }
+        .ana-alert span {
+          font-size: 1rem;
+          text-transform: uppercase;
+        }
+        .ana-check {
+          color: #fff;
+          text-align: center;
+          font-size: 1rem;
+          padding-top: 0.8rem;
+        }
+        .ana-step {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          color: #fff;
+          font-size: 1.2rem;
+          font-weight: 600;
+          padding: 1.6rem 0 0.6rem 0;
+          border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .ana-num {
+          flex: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 2rem;
+          height: 2rem;
+          border-radius: 50%;
+          border: 2px solid rgba(255, 255, 255, 0.5);
+          box-sizing: border-box;
+          color: #fff;
+          font-size: 1.1rem;
+        }
+        .ana-list {
+          color: #eee;
+          font-size: 0.95rem;
+          line-height: 1.5;
+          margin: 0.6rem 0;
+          padding-left: 1.4rem;
+        }
+        .ana-list li {
+          margin: 0.3rem 0;
+        }
+        .ana-source {
+          color: #aaa;
+          font-size: 0.75rem;
+          padding-top: 1.5rem;
+        }
         .line{
           color: #fff;
           grid-column: 1 / span 4;        
@@ -1222,6 +1415,10 @@ class CalculatorView extends LitElement {
         }
         .slider {
           width: 100%;
+        }
+        .tab-buttons button {
+          font-size: 1.1rem;
+          padding: 1rem 0.2rem;
         }
       }
       

@@ -229,6 +229,119 @@ export function burnPercent(hsArray) {
             {title: 'Hastighet H&S50%', dose: hollidaySegar50p24.toFixed(1) + ' ml/t'}];
 }
 
+// ---------- Anafylaksi ----------
+// Kilder: eHåndbok OUS dok-ID 145781 v2 (2023), OUS anafylaksiplakat og
+// Norsk barnelegeforening, Pediatriveileder Anafylaksi (deksklorfeniramin, hypotensjon).
+
+const round2 = n => Math.round(n * 100) / 100;
+
+// Lavt systolisk BT (NBF): 1 mnd–1 år < 70, 1–10 år < 70 + 2 × alder, 11–17 år < 90
+export function anaphylaxisHypotension() {
+  let sbt;
+  if (_age_months < 1) sbt = 'ikke def. < 1 mnd';
+  else if (_age_months < 12) sbt = '< 70';
+  else if (Math.floor(_age) <= 10) sbt = '< ' + (70 + 2 * Math.floor(_age));
+  else sbt = '< 90';
+  return [{ title: 'Hypotensjon SBT', dose: sbt, class: 'red' }];
+}
+
+// Autoinjektor (eHåndbok OUS): < 30 kg 0,15 mg, > 30 kg 0,3 mg. Nedre grense 7,5 kg fra NBF.
+export function anaphylaxisAutoinjector() {
+  let dose, mg, note;
+  if (_weight < 7.5) { dose = 'Bruk sprøyte'; mg = ''; note = '< 7.5 kg'; }
+  else if (_weight <= 30) { dose = '150 μg'; mg = '(0.15 mg)'; note = '7.5-30 kg'; }
+  else { dose = '300 μg'; mg = '(0.3 mg)'; note = '> 30 kg'; }
+  return {
+    title: 'Adrenalin autoinjektor',
+    dose,
+    dose_volume: mg,
+    formula: note,
+    class: 'vaso',
+    dialogText: 'EpiPen®, Jext®, Emerade® brukes dersom tilgjengelig.<br>eHåndbok OUS: < 30 kg: 150 mikrog (0,15 mg), > 30 kg: 300 mikrog (0,3 mg). Voksne 300 eller 500 mikrog.<br>Plakat OUS: 150 mikrog fra 15 kg.<br>NBF: 0,15 mg til 7,5–25 kg, 0,3 mg > 25 kg, Emerade 0,5 mg kan brukes til ungdom > 60 kg. Under 7,5 kg: trekk opp 1 mg/ml i sprøyte.'
+  };
+}
+
+// Salbutamol (OUS): forstøver < 25 kg 2,5 mg, > 25 kg 5 mg. Spray 0,1 mg/dose 4–6 doser.
+export function anaphylaxisSalbutamol() {
+  const mg = _weight <= 25 ? 2.5 : 5;
+  return [
+    {
+      title: 'Salbutamol forstøver 5 mg/ml',
+      dose: mg + ' mg',
+      dose_volume: (mg / 5) + ' ml',
+      formula: _weight <= 25 ? '≤ 25 kg' : '> 25 kg',
+      class: 'default',
+      dialogText: 'Ventoline® inhalasjonsvæske 5 mg/ml på forstøver drevet med oksygen. Blandes med 2 ml NaCl 9 mg/ml.<br>Ved ekspiratoriske pipelyder (nedre luftveier). Gjentas etter behov.'
+    },
+    {
+      title: 'Salbutamol spray 0.1 mg/dose',
+      dose: '4-6 doser',
+      dose_volume: '',
+      formula: 'via kammer',
+      class: 'default',
+      dialogText: 'Ventoline® spray via inhalasjonskammer: 0,1 mg/dose, 4–6 doser (NBF: 4–10 doser). Gjentas etter behov.'
+    }
+  ];
+}
+
+// Adrenalin på forstøver ved luftveisødem/stridor (eHåndbok OUS): 1 mg i 4 ml saltvann.
+// Brukes inntil videre for alle aldre – NBF har høyere doser (< 2 år 1–3 mg, > 2 år 5 mg).
+export function anaphylaxisStridor() {
+  return [
+    {
+      title: 'Adrenalin 1 mg/ml forstøver',
+      dose: '1 mg',
+      dose_volume: '1 ml',
+      formula: '+ 4 ml NaCl',
+      class: 'vaso',
+      dialogText: 'Ved pusteproblem med luftveisødem / inspiratorisk stridor har β2-agonist ingen effekt.<br>Adrenalin 1 mg (1 ml av 1 mg/ml) i 4 ml saltvann som inhalasjon på forstøver (eHåndbok OUS).<br>Vurder intubasjon (erfaren anestesilege) ved uttalt stridor eller respirasjonsstans.'
+    }
+  ];
+}
+
+// Væske ved hypotensjon (eHåndbok OUS): barn bolus 20 ml/kg, kan gjentas x 3 første time.
+// Lokal tilpasning: bolus begrenses til voksenbolus 500 ml; fra 33 kg inntil x 4 (≈ 60 ml/kg første time);
+// > 12 år: voksendosering (bolus 500 ml, deretter 1–2 liter).
+export function anaphylaxisFluid() {
+  const dialogText = 'Ved hypotensjon: Ringer-acetat eller isoton NaCl i.v./i.o.<br>Barn ≤ 12 år: bolus 20 ml/kg, inntil 3 boluser første time (≈ 60 ml/kg). Når 20 ml/kg når voksenbolus (500 ml, fra 25 kg) gis 500 ml; fra 33 kg inntil 4 boluser à 500 ml.<br>Voksne/> 12 år: bolus 500 ml, deretter 1–2 liter (eHåndbok OUS).<br>Plakat OUS: 10–20 ml/kg. NBF: 20 ml/kg over 15–60 min.';
+  if (_age > 12) {
+    return {
+      title: 'Ringer-acetat / NaCl 9 mg/ml',
+      dose: '500 ml',
+      dose_volume: 'deretter 1-2 l',
+      formula: '> 12 år',
+      class: 'default',
+      dialogText
+    };
+  }
+  const capped = _weight * 20 >= 500;
+  return {
+    title: 'Ringer-acetat / NaCl 9 mg/ml',
+    dose: (capped ? 500 : round2(_weight * 20)) + ' ml',
+    dose_volume: 'inntil ' + (_weight >= 33 ? 4 : 3) + ' boluser/t',
+    formula: capped ? '= voksenbolus' : '20 ml/kg',
+    class: 'default',
+    dialogText
+  };
+}
+
+// Deksklorfeniramin (Polaramin® 5 mg/ml), i.m. eller langsomt i.v. – NBF alderstabell
+export function anaphylaxisDexchlorpheniramine() {
+  let mg, band;
+  if (_age_months < 6) { mg = round2(_weight * 0.25); band = '0.25 mg/kg'; }
+  else if (_age < 6) { mg = 2.5; band = '6 mnd-6 år'; }
+  else if (_age <= 12) { mg = 5; band = '6-12 år'; }
+  else { mg = 10; band = '> 12 år'; }
+  return {
+    title: 'Deksklorfeniramin 5 mg/ml',
+    dose: mg + ' mg',
+    dose_volume: round2(mg / 5) + ' ml',
+    formula: band,
+    class: 'default',
+    dialogText: 'Polaramin® 5 mg/ml, i.m. eller langsomt i.v. Gis når pasienten er stabilisert. Har kun effekt på hudreaksjon.<br>OUS: barn 1–5 mg, > 12 år 10 mg. Presis aldersdosering (NBF):<br>< 6 mnd: 0,25 mg/kg<br>6 mnd–6 år: 2,5 mg<br>6–12 år: 5 mg<br>> 12 år: 10 mg<br>Alternativt antihistamin p.o. etter vekt/alder.<br><br>Kilde: Norsk barnelegeforening'
+  };
+}
+
 function formatNumber(num, type = 'solid', decimals = 2) {
   if (num === 0) return '0';
 
