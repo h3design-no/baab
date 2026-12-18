@@ -59,3 +59,30 @@ export function velg(liste, pasient) {
     return !nøkkel || GRENSER[nøkkel](pasient, bånd[nøkkel]);
   });
 }
+
+// Hvilket bånd pasienten traff, som lesbar tekst: «alder > 1 år og ≤ 3 år»,
+// «vekt ≥ 10 kg og < 20 kg», «alle aldre». Nedre grense er forrige bånds grense.
+// Brukes for å vise grunnlaget for et tabelloppslag.
+function grenseTekst(nøkkel, verdi) {
+  if (nøkkel.endsWith('Kg')) return `${String(verdi).replace('.', ',')} kg`;
+  const mnd = nøkkel.endsWith('År') ? verdi * 12 : verdi;
+  if (mnd % 12 === 0 && mnd > 0) return `${mnd / 12} år`;
+  return `${mnd} mnd`;
+}
+
+export function båndTekst(liste, pasient) {
+  const bånd = velg(liste, pasient);
+  const i = liste.indexOf(bånd);
+  const deler = [];
+  const forrige = i > 0 ? liste[i - 1] : null;
+  if (forrige) {
+    const n = grenseAv(forrige);
+    deler.push(`${n.startsWith('under') ? '≥' : '>'} ${grenseTekst(n, forrige[n])}`);
+  }
+  const n = grenseAv(bånd);
+  if (!forrige && n === 'opptilÅr' && bånd[n] === 0) return 'alder 0 mnd';
+  if (n) deler.push(`${n.startsWith('under') ? '<' : '≤'} ${grenseTekst(n, bånd[n])}`);
+  const hva = (n ?? grenseAv(forrige ?? {}) ?? '').endsWith('Kg') ? 'vekt' : 'alder';
+  if (!deler.length) return hva === 'vekt' ? 'alle vekter' : 'alle aldre';
+  return `${hva} ${deler.join(' og ')}`;
+}

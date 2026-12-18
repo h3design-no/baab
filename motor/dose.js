@@ -4,8 +4,8 @@
 // all avrunding fra format.js.
 
 import { tolkMengde, tolkStyrke, TRINN } from './enheter.js';
-import { skaler, intervall, volum } from './format.js';
-import { velg } from './grenser.js';
+import { skaler, intervall, volum, tall } from './format.js';
+import { velg, båndTekst } from './grenser.js';
 
 // Felt som kan stå på medikamentet og overstyres i regimet eller i et bånd.
 export const FELT = [
@@ -21,12 +21,14 @@ export function løsRegime(med, regimNavn, pasient) {
   for (const kilde of [med, regime]) {
     for (const f of FELT) if (kilde[f] !== undefined) felt[f] = kilde[f];
   }
+  const bånd = [];
   for (const båndliste of [regime.etterAlder, regime.etterVekt]) {
     if (!båndliste) continue;
-    const bånd = velg(båndliste, pasient);
-    for (const f of FELT) if (bånd[f] !== undefined) felt[f] = bånd[f];
+    const b = velg(båndliste, pasient);
+    for (const f of FELT) if (b[f] !== undefined) felt[f] = b[f];
+    bånd.push(båndTekst(båndliste, pasient));
   }
-  return felt;
+  return Object.defineProperty(felt, 'bånd', { value: bånd });   // ikke-tellbar: ikke et datafelt
 }
 
 // Beregner én medikamentrad. Returnerer både tekstene som vises og tallene
@@ -41,6 +43,7 @@ export function beregnDose(med, regimNavn, pasient) {
     return {
       tittel, klasse: 'default', info: '',
       dose: 'Nedre aldrsgrense:', volum: `${r.minAlderMnd} måneder`, perKg: '',
+      grunnlag: [`Gis ikke under ${r.minAlderMnd} måneder (pasienten er ${pasient.alderMnd} måneder)`],
       underAldersgrense: true,
     };
   }
@@ -75,8 +78,17 @@ export function beregnDose(med, regimNavn, pasient) {
     perKg = intervall(dose.verdier.map(v => skaler(v, dose.type, fastTrinn))) + '/kg';
   }
 
+  // Grunnlaget for tallene, vist i infodialogen.
+  const grunnlag = [
+    dose.perKg ? `Dose ${r.dose} × ${tall(pasient.vektKg)} kg` : `Fast dose ${r.dose}`,
+    ...(maks ? [`Maks ${r.maks}`] : []),
+    ...(r.styrke ? [`Volum = dose ÷ ${r.styrke}`] : []),
+    ...(r.dodvolum ? [`+ ${r.dodvolum} dødvolum (nasal)`] : []),
+    ...r.bånd.map(b => `Dosering for ${b}`),
+  ];
+
   return {
-    tittel, klasse, info,
+    tittel, klasse, info, grunnlag,
     dose: intervall(doseGrunn.map(v => skaler(v, dose.type, fastTrinn))),
     volum: volumTekst,
     perKg,
@@ -92,6 +104,7 @@ export function beregnFastRad(rad, pasient) {
     if (båndliste) kolonner = velg(båndliste, pasient).kolonner;
   }
   const [dose, volum, perKg] = kolonner;
-  return { tittel: rad.tittel, klasse: rad.klasse || 'default', info: rad.info || '', dose, volum, perKg };
+  const grunnlag = [rad.etterAlder, rad.etterVekt].filter(Boolean).map(l => `Gjelder ${båndTekst(l, pasient)}`);
+  return { tittel: rad.tittel, klasse: rad.klasse || 'default', info: rad.info || '', dose, volum, perKg, grunnlag };
 }
 

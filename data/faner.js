@@ -20,14 +20,17 @@
 // Testene sjekker at hvert navn finnes og hører til riktig blokktype.
 
 const vitalia = ['respirasjon', 'tidalvolum', 'sirkulasjon', 'blodvolum'];
+// Respirasjon og luftveisutstyr i én blokk, sirkulasjon i en annen.
+const luftveier = ['respirasjon', 'tidalvolum', 'luftvei'];
+const sirkulasjon = ['sirkulasjon', 'blodvolum'];
 
 export const faner = [
   {
     id: 'oversikt',
     navn: 'Oversikt',
     blokker: [
-      { type: 'tall', rader: vitalia },
-      { type: 'tall', rader: ['luftvei'] },
+      { type: 'tall', rader: luftveier },
+      { type: 'tall', rader: sirkulasjon },
       {
         type: 'tabell',
         rader: [
@@ -70,10 +73,10 @@ export const faner = [
       { type: 'tabell', overskrift: 'Adrenalin: fra 1. sløyfe ved PEA/asystole eller fra 2. sjokk ved VF/VT', rader: ['adrenalin.stans'] },
       { type: 'tabell', overskrift: 'Amiodaron (Cordarone) etter 2. mislykkede sjokk', rader: ['amiodaron.dose1'] },
       { type: 'tabell', overskrift: 'Amiodaron (Cordarone) etter 3. mislykkede sjokk', rader: ['amiodaron.dose2'] },
-      { type: 'overskrift', tekst: 'Normalverdier' },
-      { type: 'tall', rader: vitalia },
-      { type: 'overskrift', tekst: 'Luftveier' },
-      { type: 'tall', rader: ['luftvei'] },
+      { type: 'overskrift', tekst: 'Respirasjon og luftveier' },
+      { type: 'tall', rader: luftveier },
+      { type: 'overskrift', tekst: 'Sirkulasjon' },
+      { type: 'tall', rader: sirkulasjon },
     ],
   },
 

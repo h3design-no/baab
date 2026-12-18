@@ -13,29 +13,44 @@ export function h(tagg, attr = {}, ...barn) {
   return el;
 }
 
-function figur(rad) {
-  return h('figure', { class: rad.klasse || undefined },
-    h('figcaption', {}, rad.tittel),
-    h('span', {}, rad.verdi));
+// En figur med grunnlag er en knapp: trykk viser grunnlaget, hover viser det som tooltip.
+function figur(rad, visGrunnlag) {
+  const innhold = [h('span', { class: 'figtittel' }, rad.tittel), h('span', { class: 'figverdi' }, rad.verdi)];
+  if (!rad.grunnlag?.length) return h('div', { class: `figur ${rad.klasse || ''}` }, innhold);
+  return h('button', {
+    type: 'button',
+    class: `figur ${rad.klasse || ''}`,
+    title: rad.grunnlag.join('\n'),
+    onclick: () => visGrunnlag(rad),
+  }, innhold);
+}
+
+// «0,525 - 1,05 g» kan bare brytes ved intervallstreken, aldri inne i et tall
+// eller en enhet («mg/ kg»).
+function verdi(tekst) {
+  const deler = String(tekst).split(' - ');
+  return deler.flatMap((d, i) => [i ? ' ' : null, h('span', { class: 'hel' }, i < deler.length - 1 ? `${d} -` : d)]);
 }
 
 function medikamentrad(rad, visInfo) {
   return h('div', { class: `rad k-${rad.klasse || 'default'}` },
     h('button', { type: 'button', class: 'navn', onclick: () => visInfo(rad) }, h('span', {}, rad.tittel)),
-    h('div', { class: 'dose' }, rad.dose, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null),
-    h('div', { class: 'volum' }, rad.volum),
-    h('div', { class: 'perkg' }, rad.perKg));
+    h('div', { class: 'dose' }, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null, verdi(rad.dose)),
+    h('div', { class: 'volum' }, verdi(rad.volum)),
+    h('div', { class: 'perkg' }, verdi(rad.perKg)));
 }
 
-// Én blokk. kontekst: { visInfo, sloyfeLenke }
+// Én blokk. kontekst: { visInfo, visGrunnlag, sloyfeLenke }
 export function blokk(b, kontekst) {
   switch (b.type) {
     case 'tall':
-      return h('div', { class: b.stor ? 'tall stor' : 'tall' }, b.rader.map(figur));
+      // Seks figurer eller flere: fast rutenett i to linjer (8 → 4 + 4). Ellers brytes linja fritt.
+      return h('div', { class: `tall${b.stor ? ' stor' : ''}${b.rader.length >= 6 ? ` rutenett kol-${Math.ceil(b.rader.length / 2)}` : ''}` },
+        b.rader.map(r => figur(r, kontekst.visGrunnlag)));
     case 'tabell':
       return h('div', { class: 'tabell' },
         b.overskrift ? h('div', { class: 'undertittel' }, b.overskrift) : null,
-        b.rader.map(r => medikamentrad(r, kontekst.visInfo)));
+        h('div', { class: 'rader' }, b.rader.map(r => medikamentrad(r, kontekst.visInfo))));
     case 'overskrift':
       return h('div', { class: 'overskrift' }, b.tekst);
     case 'utvikling':

@@ -18,27 +18,27 @@
   <header class="pasient">
     <div class="side">
       <button type="button" class="pasientlinje" id="pasientlinje" aria-expanded="true" aria-controls="redigering">
-        <span id="pl-alder"></span><span class="skille">·</span><span id="pl-vekt"></span><span class="skille">·</span><span id="pl-brann"></span>
+        <span id="pl-alder"></span><span class="skille">·</span><span id="pl-vekt"></span><span class="skille" id="pl-brann-skille">·</span><span id="pl-brann"></span>
         <span class="endre" id="pl-endre">Endre</span>
       </button>
 
       <div class="redigering" id="redigering">
-        <div class="felt hel">
-          <span class="etikett" id="alder-etikett">Alder</span>
-          <div class="alder">
-            <output id="alder-vis" for="alder" aria-live="polite"></output>
+        <div class="felt alder">
+          <label for="alder">Alder</label>
+          <div class="alder-velger">
             <button type="button" class="steg" id="alder-minus" aria-label="Yngre">−</button>
-            <input type="range" id="alder" min="0" max="35" step="1" aria-labelledby="alder-etikett">
+            <output id="alder-vis" for="alder" aria-live="polite"></output>
             <button type="button" class="steg" id="alder-pluss" aria-label="Eldre">+</button>
           </div>
+          <input type="range" id="alder" min="0" max="35" step="1">
         </div>
-        <div class="felt">
-          <label for="vekt">Vekt i kg</label>
+        <div class="felt vekt">
+          <label for="vekt">Vekt <span>kg</span></label>
           <input type="text" id="vekt" inputmode="decimal" autocomplete="off" enterkeyhint="done">
         </div>
-        <div class="felt">
-          <label for="brann">Brannskade %</label>
-          <input type="text" id="brann" inputmode="decimal" autocomplete="off" placeholder="%" enterkeyhint="done">
+        <div class="felt brann">
+          <label for="brann">Brannskade <span>% 2.–3. grad</span></label>
+          <input type="text" id="brann" inputmode="decimal" autocomplete="off" placeholder="ingen" enterkeyhint="done">
         </div>
         <button type="button" class="ferdig" id="ferdig">Vis verdier</button>
       </div>

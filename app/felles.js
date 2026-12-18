@@ -2,7 +2,9 @@
 
 import { VERSJON } from './versjon.js';
 
-const TRINN = [0.875, 1, 1.125, 1.25];
+// Minste trinn gir medikamentradene på én linje også på smal mobil (se css/app.css).
+const TRINN = [0.75, 0.875, 1, 1.125, 1.25];
+const STANDARD = 2;
 const NØKKEL = 'baab-tekststorrelse';
 
 function settSkala(i) {
@@ -13,7 +15,7 @@ function settSkala(i) {
 }
 
 export function startFelles() {
-  let trinn = 1;
+  let trinn = STANDARD;
   try {
     const lagret = Number(localStorage.getItem(NØKKEL));
     if (Number.isInteger(lagret)) trinn = lagret;

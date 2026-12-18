@@ -7,6 +7,7 @@
 //
 //   felt: title | dose | dose_volume | formula | class | dialogText
 //   status: 'til godkjenning' til hka har godkjent endringen, deretter 'godkjent'
+//   fjernRad: true   v1-raden med tittel som matcher, vises ikke lenger i v2
 //
 // Generelt, ikke oppført per rad (se fasit.test.js):
 //   - Desimaltegn: v2 viser komma. Sammenligningen ser bort fra , og .
@@ -21,7 +22,39 @@ function masseTilMmol(tekst, perKg = '') {
   return `${parseFloat(mmol.toFixed(2))} mmol${perKg}`;
 }
 
+// Titler der formelen er flyttet ut i grunnlaget (vises ved trykk på verdien).
+const NYE_TITLER = [
+  [/^TV 6-8 ml\/kg$/, 'TV'],
+  [/^Blodvolum \d+ ml\/kg$/, 'Blodvolum'],
+  [/^Urinproduksjon [\d.,]+ ml\/kg\/t$/, 'Urinproduksjon'],
+  [/^Defibrillering: \d+ J\/kg$/, 'Defibrillering'],
+  [/^Plasmalyte Glucos$/, 'Basalbehov Plasmalyte Glucos'],
+  [/^Parkland: Ringer-Ac\.$/, 'Ringer-Ac.'],
+  [/^Parkland: Ringer-Ac\.\/Plasmalyte$/, 'Ringer-Ac./Plasmalyte'],
+  [/^Basalbehov\(H&S50%\): Plasmalyte Glucos$/, 'Basalbehov Plasmalyte Glucos'],
+  [/^Hastighet H&S50%$/, 'Hastighet basalbehov'],
+];
+
 export const avvik = [
+  {
+    id: 'formel-i-grunnlag',
+    felt: ['title'],
+    forvent: v1 => NYE_TITLER.find(([re]) => re.test(v1))?.[1] ?? v1,
+    grunn: 'Formelen er tatt ut av overskriften («TV 6-8 ml/kg» → «TV», «Parkland: Ringer-Ac.» → «Ringer-Ac.») '
+      + 'og vises i stedet som grunnlag ved trykk eller hover på verdien, sammen med pasientens tall og '
+      + 'hvilket alders-/vektbånd et oppslag traff. Verdiene er uendret.',
+    status: 'til godkjenning',
+  },
+  {
+    id: 'holliday-segar-rad',
+    tittel: /^Basalt væskebehov$/,
+    felt: [],
+    fjernRad: true,
+    forvent: v1 => v1,
+    grunn: 'Raden «Basalt væskebehov: Holliday & Segar :» var bare en ledetekst, ikke en verdi. '
+      + 'Holliday & Segar står nå i grunnlaget for basalbehovet.',
+    status: 'til godkjenning',
+  },
   {
     id: 'calcium-enhet',
     tittel: /^Calciumglukonat /,

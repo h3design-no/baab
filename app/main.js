@@ -43,9 +43,11 @@ function oppdaterPasientlinje(p) {
   if (p.feil.some(f => f.startsWith('Vekt'))) vekt.append(h('span', { class: 'ugyldig' }, 'ugyldig vekt'));
   else if (p.vektAnslått) vekt.append(`~${tall(p.vektKg)} kg `, h('span', { class: 'anslaatt' }, '(anslått)'));
   else vekt.append(`${tall(p.vektKg)} kg`);
-  $('pl-brann').textContent = p.feil.some(f => f.startsWith('Brann'))
-    ? 'ugyldig brann'
-    : `brann ${p.brannOppgitt ? `${tall(p.brannPst)} %` : '–'}`;
+  // Brannskade vises bare når den er oppgitt (og ikke 0), eller er ugyldig.
+  const brannFeil = p.feil.some(f => f.startsWith('Brann'));
+  $('pl-brann').textContent = brannFeil ? 'ugyldig brann' : p.brannPst > 0 ? `brann ${tall(p.brannPst)} %` : '';
+  $('pl-brann').className = brannFeil ? 'ugyldig' : '';
+  $('pl-brann').hidden = $('pl-brann-skille').hidden = !$('pl-brann').textContent;
 
   // Lys opp linja når innholdet endres (etter første bekreftelse).
   const linje = ['pl-alder', 'pl-vekt', 'pl-brann'].map(id => $(id).textContent).join('|');
@@ -61,7 +63,7 @@ function oppdaterPasientlinje(p) {
 function oppdaterRedigering(p) {
   $('alder').value = String(tilstand.alderIndeks);
   $('alder-vis').textContent = p.alderTekst;
-  $('vekt').placeholder = p.estimatKg ? `~${tall(p.estimatKg)}` : '';
+  $('vekt').placeholder = p.estimatKg ? `~${tall(p.estimatKg)} (anslått)` : '';
   $('alder-minus').disabled = tilstand.alderIndeks === 0;
   $('alder-pluss').disabled = tilstand.alderIndeks === aldere.length - 1;
   $('redigering').hidden = !tilstand.åpen;
@@ -98,13 +100,31 @@ function intro() {
     h('p', {}, h('a', { href: 'om.html' }, 'Se her for hjelp til å installere som en app')));
 }
 
+function grunnlagListe(rad) {
+  if (!rad.grunnlag?.length) return null;
+  return h('div', { class: 'grunnlag' },
+    h('div', { class: 'grunnlag-tittel' }, 'Grunnlag'),
+    h('ul', {}, rad.grunnlag.map(l => h('li', {}, l))));
+}
+
+// Medikamentrad: utregningen og informasjonsteksten.
 function visInfo(rad) {
   const d = $('info');
   d.className = `info k-${rad.klasse || 'default'}`;
   $('info-tittel').textContent = rad.tittel;
-  const tekst = $('info-tekst');
-  if (rad.info) tekst.innerHTML = rad.info;   // betrodd tekst fra data/ (hviteliste testet)
-  else tekst.replaceChildren(h('span', { class: 'mangler' }, 'Ingen informasjon lagt inn ennå.'));
+  const info = h('div', {});
+  if (rad.info) info.innerHTML = rad.info;   // betrodd tekst fra data/ (hviteliste testet)
+  else info.append(h('span', { class: 'mangler' }, 'Ingen informasjon lagt inn ennå.'));
+  $('info-tekst').replaceChildren(...[grunnlagListe(rad), info].filter(Boolean));
+  d.showModal();
+}
+
+// Figur (normalverdi o.l.): verdien og grunnlaget for den.
+function visGrunnlag(rad) {
+  const d = $('info');
+  d.className = 'info k-default';
+  $('info-tittel').textContent = rad.tittel || 'Grunnlag';
+  $('info-tekst').replaceChildren(h('div', { class: `grunnlag-verdi ${rad.klasse}` }, rad.verdi), grunnlagListe(rad));
   d.showModal();
 }
 
@@ -132,7 +152,7 @@ function oppdater() {
     return;
   }
   const fane = faner.find(f => f.id === tilstand.fane);
-  innhold.replaceChildren(...visFane(beregnFane(fane, p), { visInfo, sloyfeLenke: sloyfeLenke(p) }));
+  innhold.replaceChildren(...visFane(beregnFane(fane, p), { visInfo, visGrunnlag, sloyfeLenke: sloyfeLenke(p) }));
 }
 
 function settAlder(indeks) {

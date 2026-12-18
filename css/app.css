@@ -33,7 +33,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
 .side { width: 100%; max-width: 52rem; margin: 0 auto; padding: 0 0.5rem; }
-main.side { flex: 1; padding-bottom: 2rem; }
+main.side { flex: 1; padding-bottom: 2rem; container-type: inline-size; }
 
 /* ---------- Pasientlinje og redigering ---------- */
 
@@ -58,7 +58,7 @@ main.side { flex: 1; padding-bottom: 2rem; }
   background: none;
   border: 0;
   text-align: left;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 500;
   color: #fff;
   border-radius: 0.5rem;
@@ -83,46 +83,65 @@ main.side { flex: 1; padding-bottom: 2rem; }
 
 .redigering {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  padding: 0.25rem 0.5rem 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "alder alder" "vekt brann" "ferdig ferdig";
+  gap: 1rem 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.9rem 0.75rem;
+  border: 1px solid var(--kant);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.05);
 }
-.felt { display: flex; flex-direction: column; gap: 0.3rem; }
-.felt.hel { grid-column: 1 / -1; }
-.felt > label, .felt > .etikett {
-  font-size: 0.75rem;
+.redigering .alder { grid-area: alder; }
+.redigering .vekt { grid-area: vekt; }
+.redigering .brann { grid-area: brann; }
+.redigering .ferdig { grid-area: ferdig; }
+
+.felt { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.felt > label {
+  font-size: 0.8rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #ddd;
+  letter-spacing: 0.05em;
+  color: #ccc;
 }
+.felt > label span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--dempet); }
 .felt input[type="text"] {
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.4rem 0.7rem;
+  min-height: 3rem;
+  padding: 0.3rem 0.75rem;
   border: 0;
   border-radius: 0.5rem;
   background: rgba(255, 255, 255, 0.92);
   color: #000;
-  font-size: 1.15rem;
-  text-align: center;
+  font-size: 1.2rem;
 }
-.felt input::placeholder { color: #666; }
+.felt input::placeholder { color: #777; }
 
-.alder { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; }
-.alder output { grid-column: 1 / -1; font-size: 1.5rem; font-weight: 500; color: #fff; }
+.alder-velger { display: flex; align-items: center; gap: 0.75rem; }
+.alder-velger output {
+  flex: 1;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
 .steg {
-  width: 2.75rem;
-  height: 2.75rem;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
   border: 1px solid var(--kant);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   font-size: 1.5rem;
   line-height: 1;
   color: #fff;
 }
+.steg:disabled { opacity: 0.35; }
 input[type="range"] {
   width: 100%;
-  height: 2.75rem;
+  height: 2.5rem;
   margin: 0;
   accent-color: var(--blaa);
   touch-action: pan-y;
@@ -130,14 +149,22 @@ input[type="range"] {
 }
 
 .ferdig {
-  grid-column: 1 / -1;
   min-height: 3rem;
   border: 0;
-  border-radius: 0.6rem;
+  border-radius: 0.5rem;
   background: var(--blaa);
   color: #fff;
   font-size: 1.1rem;
   font-weight: 600;
+}
+
+/* Bred skjerm: alder til venstre, vekt og brann til høyre. */
+@media (min-width: 44rem) {
+  .redigering {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    grid-template-areas: "alder vekt brann" "alder ferdig ferdig";
+    align-items: start;
+  }
 }
 
 .melding {
@@ -162,7 +189,7 @@ input[type="range"] {
 .faner button {
   flex: 1 0 auto;
   min-height: 2.9rem;
-  padding: 0.6rem 0.9rem;
+  padding: 0.6rem 0.7rem;
   border: 1px solid var(--kant);
   border-bottom: 0;
   border-radius: 0.5rem 0.5rem 0 0;
@@ -218,73 +245,112 @@ input[type="range"] {
   flex-wrap: wrap;
   justify-content: space-evenly;
   gap: 0.25rem;
-  margin: 0.9rem 0;
+  margin: 0.6rem 0;
   padding: 0.3rem;
   border-radius: 0.6rem;
   background: rgba(100, 100, 100, 0.12);
   color: #fff;
   text-align: center;
 }
-.tall figure { margin: 0; padding: 0.5rem 0.6rem; min-width: 4.5rem; }
-.tall figcaption { font-size: 0.75rem; color: inherit; opacity: 0.9; margin-bottom: 0.25rem; }
-.tall figure span { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.tall.stor figure span { font-size: 1.7rem; }
-.tall.stor figcaption { font-size: 0.9rem; }
-.tall .blue { color: #51b1ff; }
-.tall .green { color: #43ff43; }
-.tall .red { color: #ff5722; }
-.tall .yellow { color: #ffff88; }
+.tall.rutenett { display: grid; grid-template-columns: repeat(var(--kol), minmax(0, 1fr)); gap: 0; }
+.kol-3 { --kol: 3; }
+.kol-4 { --kol: 4; }
+.kol-5 { --kol: 5; }
+@container (max-width: 21em) { .tall.kol-4, .tall.kol-5 { --kol: 3; } }
+/* Bred flate: alle figurene på én linje når de får plass. */
+@container (min-width: 44em) { .tall.rutenett { display: flex; } .rutenett .figur { min-width: 5.5rem; } }
 
-/* Medikamenttabell. Smal flate: hver rad blir et kort i to linjer. */
-.tabell { container-type: inline-size; }
-.rad {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+/* En figur med grunnlag er en knapp; trykk viser grunnlaget (stiplet strek under tittelen). */
+.figur {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.3rem 0.9rem;
+  gap: 0.2rem;
+  min-width: 4.5rem;
+  margin: 0;
+  padding: 0.45rem 0.4rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  text-align: center;
+}
+.rutenett .figur { min-width: 0; padding: 0.4rem 0.15rem; }
+.rutenett .figverdi { font-size: 1.15rem; white-space: nowrap; }
+button.figur:hover, button.figur:active { background: rgba(255, 255, 255, 0.08); }
+.figtittel { font-size: 0.75rem; opacity: 0.9; }
+button.figur .figtittel { text-decoration: underline dotted; text-underline-offset: 0.25em; }
+.figverdi { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tall.stor .figverdi { font-size: 1.7rem; }
+.tall.stor .figtittel { font-size: 0.9rem; }
+.tall .blue, .grunnlag-verdi.blue { color: #51b1ff; }
+.tall .green, .grunnlag-verdi.green { color: #43ff43; }
+.tall .red, .grunnlag-verdi.red { color: #ff5722; }
+.tall .yellow, .grunnlag-verdi.yellow { color: #ffff88; }
+
+/* Medikamenttabell. Radene deler kolonnene i .rader (subgrid), så dose, volum
+   og per kg står rett under hverandre i hele tabellen.
+   - Smal flate (i em, så tekststørrelsen avgjør): navnet på egen linje, verdiene
+     i tre like kolonner under.
+   - Ellers én linje: navn | dose | volum | per kg, som i v1. Med minste
+     tekststørrelse (A−) gjelder dette også på smal mobil. */
+.tabell { container-type: inline-size; }
+.rader {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.75rem;
+}
+.rad {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: 0.2rem;
   padding: 0.35rem 0;
-  border-bottom: 2px solid var(--kant);
+  border-bottom: 1px solid var(--kant);
 }
 .rad .navn {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.7rem;
+  grid-column: 1 / -1;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.6rem;
   border: 0;
-  border-radius: 0.7em;
+  border-radius: 0.6em;
   background: var(--etikett);
   color: #000;
   text-align: left;
   font-size: 0.95rem;
+  line-height: 1.2;
   box-shadow: 2px 2px 3px 1px inset rgba(0, 0, 0, 0.6);
 }
 .rad .navn span { background: var(--etikett-bak, transparent); }
 .rad .dose, .rad .volum, .rad .perkg {
   color: var(--farge);
   font-weight: 500;
-  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.rad .hel { white-space: nowrap; }
+.rad .volum { font-weight: 700; font-size: 1.1em; }
+.rad .perkg { opacity: 0.8; }
 .rad .maks {
-  margin-left: 0.35em;
-  padding: 0 0.35em;
+  margin-right: 0.3em;
+  padding: 0 0.25em;
   border: 1px solid currentColor;
   border-radius: 0.3em;
-  font-size: 0.7em;
+  font-size: 0.65em;
   font-weight: 600;
   vertical-align: 0.15em;
   opacity: 0.85;
 }
 
-@container (max-width: 34rem) {
-  .rad {
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-template-areas: "navn navn navn" "dose volum perkg";
-    padding: 0.5rem 0;
-  }
-  .rad .navn { grid-area: navn; }
-  .rad .dose { grid-area: dose; text-align: left; }
-  .rad .volum { grid-area: volum; text-align: center; font-size: 1.15em; font-weight: 700; }
-  .rad .perkg { grid-area: perkg; opacity: 0.8; }
+@container (min-width: 26.5em) {
+  .rader { grid-template-columns: minmax(9em, 1fr) repeat(3, auto); column-gap: 0.6rem; }
+  .rad { padding: 0.2rem 0; }
+  .rad .navn { grid-column: auto; }
+  .rad .volum { font-size: 1em; }
+}
+@container (min-width: 40em) {
+  .rader { grid-template-columns: minmax(9em, 1.5fr) repeat(3, minmax(max-content, 1fr)); column-gap: 1rem; }
 }
 
 /* Farger per medikamentklasse (feltet klasse i data/medikamenter.js) */
@@ -363,6 +429,11 @@ dialog.info header { display: flex; align-items: center; gap: 0.5rem; padding: 0
 dialog.info h2 { flex: 1; margin: 0; font-size: 1.2rem; color: var(--farge); }
 dialog.info .tekst { padding: 1rem; line-height: 1.5; }
 dialog.info .mangler { color: var(--dempet); font-style: italic; }
+.grunnlag-verdi { margin-bottom: 0.8rem; font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.grunnlag { margin-bottom: 1rem; padding: 0.6rem 0.8rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.07); }
+.grunnlag-tittel { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dempet); }
+.grunnlag ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+.grunnlag li { margin: 0.15rem 0; }
 .lukk { min-width: 2.75rem; min-height: 2.75rem; border: 0; background: none; color: #ccc; font-size: 1.6rem; }
 
 /* ---------- Bunntekst ---------- */
@@ -419,8 +490,9 @@ dialog.info .mangler { color: var(--dempet); font-style: italic; }
 .kontroll code { color: #9cdcfe; }
 @media (max-width: 40rem) { .kontroll table { display: block; overflow-x: auto; } }
 
-/* Smal skjerm: fanene i to rader à tre, så ingen fane er skjult utenfor skjermen. */
-@media (max-width: 34rem) {
+/* Smal flate: fanene i to rader à tre, så ingen fane er skjult utenfor skjermen.
+   Målt i em, så minste tekststørrelse gir én rad også på mobil. */
+@container (max-width: 31em) {
   .faner { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
   .faner button { padding: 0.5rem 0.3rem; border-radius: 0.5rem 0.5rem 0 0; }
 }

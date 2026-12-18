@@ -19,7 +19,7 @@ const BRANN = ['', '0', '9', '10', '14', '15', '20', '50', '100'];
 
 // v2-rad → samme form som v1
 function somV1(rad) {
-  if ('verdi' in rad) return { title: rad.tittel, dose: rad.verdi, class: rad.klasse };
+  if ('verdi' in rad) return { title: rad.tittel, dose: rad.verdi, class: rad.klasse };   // figur: ingen dose_volume
   return { title: rad.tittel, dose: rad.dose, dose_volume: rad.volum, formula: rad.perKg, class: rad.klasse, dialogText: rad.info };
 }
 
@@ -48,7 +48,34 @@ function næreTall(x, y) {
   });
 }
 
-function sammenlign(fane, v1rader, v2rader, hvor, desimalvekt = false) {
+// Tittelen v2 skal vise for en v1-rad: v1-tittelen etter et eventuelt avvik i 'title'.
+function forventetTittel(a) {
+  const x = String(a.title ?? '');
+  const av = avvik.find(av => av.felt.includes('title') && (!av.tittel || av.tittel.test(x)) && av.forvent(x, 'title') !== x);
+  return norm(av ? av.forvent(x, 'title') : x, 'title');
+}
+
+// Figurer (normalverdier o.l.) kan stå i en annen rekkefølge og gruppering enn
+// i v1; medikamentradene skal stå i samme rekkefølge. Radene sorteres derfor på
+// (forventet) tittel før de sammenlignes felt for felt, og rekkefølgen av
+// medikamentradene sjekkes for seg.
+function ordne(fane, v1rader, v2rader, hvor) {
+  const fjernet = v1rader.filter(a => avvik.some(av => av.fjernRad && av.tittel.test(String(a.title))));
+  for (const a of fjernet) {
+    const av = avvik.find(av => av.fjernRad && av.tittel.test(String(a.title)));
+    bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1);
+  }
+  const v1 = v1rader.filter(a => !fjernet.includes(a));
+  const erMed = a => 'dose_volume' in a;
+  assert.deepEqual(v2rader.filter(erMed).map(b => norm(b.title, 'title')), v1.filter(erMed).map(forventetTittel),
+    `${hvor} ${fane}: medikamentrekkefølgen`);
+  const sorter = (rader, tittel) => rader.map((r, i) => ({ r, t: tittel(r), i }))
+    .sort((x, y) => (x.t < y.t ? -1 : x.t > y.t ? 1 : x.i - y.i)).map(x => x.r);
+  return [sorter(v1, forventetTittel), sorter(v2rader, b => norm(b.title, 'title'))];
+}
+
+function sammenlign(fane, v1alle, v2alle, hvor, desimalvekt = false) {
+  const [v1rader, v2rader] = ordne(fane, v1alle, v2alle, hvor);
   assert.equal(v2rader.length, v1rader.length, `${hvor} ${fane}: antall rader`);
   v1rader.forEach((a, i) => {
     const b = v2rader[i];

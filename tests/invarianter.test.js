@@ -30,7 +30,7 @@ test('medikamenter: dose, maks, volum og visning henger sammen', () => {
           const p = { alderMnd, vektKg };
           const rad = beregnDose(med, rn, p);
           const hvor = `${id}.${rn} ${alderMnd} mnd ${vektKg} kg`;
-          for (const tekst of [rad.tittel, rad.dose, rad.volum, rad.perKg]) {
+          for (const tekst of [rad.tittel, rad.dose, rad.volum, rad.perKg, ...(rad.grunnlag ?? [])]) {
             assert.doesNotMatch(String(tekst), /NaN|undefined|Infinity|null/, hvor);
           }
           if (rad.underAldersgrense) continue;
@@ -89,9 +89,24 @@ test('alle faner: ingen NaN/undefined for noen alder, vekt eller brannprosent', 
         assert.deepEqual(p.feil, [], `${alderMnd} mnd ${vekt} kg ${brann} %`);
         for (const fane of faner) {
           const tekst = beregnFane(fane, p).blokker.flatMap(b => b.rader ?? [])
-            .map(r => [r.tittel, r.verdi, r.dose, r.volum, r.perKg].filter(x => x !== undefined).join(' | ')).join('\n');
+            .map(r => [r.tittel, r.verdi, r.dose, r.volum, r.perKg, ...(r.grunnlag ?? [])].filter(x => x !== undefined).join(' | ')).join('\n');
           assert.doesNotMatch(tekst, /NaN|undefined|Infinity|"null"|\d\.\d{6,}/, `${fane.id} ${alderMnd} mnd ${vekt} kg ${brann} %`);
         }
+      }
+    }
+  }
+});
+
+test('grunnlag: hver figur som er regnet ut eller slått opp, viser grunnlaget', () => {
+  const faste = new Set(['5 innblåsninger', 'Frekvens']);   // HLR: faste tall, ikke beregnet
+  for (const alderMnd of aldere) {
+    const p = lagPasient({ alderMnd, vekt: '', brann: '20' });
+    for (const fane of faner) {
+      for (const r of beregnFane(fane, p).blokker.flatMap(b => b.rader ?? [])) {
+        if ('verdi' in r && faste.has(r.tittel)) continue;
+        assert.ok(Array.isArray(r.grunnlag) && (r.grunnlag.length > 0 || !('verdi' in r)),
+          `${fane.id} «${r.tittel}» mangler grunnlag`);
+        for (const linje of r.grunnlag) assert.ok(typeof linje === 'string' && linje.length > 0);
       }
     }
   }

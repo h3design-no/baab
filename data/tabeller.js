@@ -39,7 +39,7 @@ export const respirasjonsfrekvens = [
   { verdi: '12 - 20' },
 ];
 
-export const tidalvolum = { tittel: 'TV 6-8 ml/kg', fraMlPerKg: 6, tilMlPerKg: 8 };
+export const tidalvolum = { fraMlPerKg: 6, tilMlPerKg: 8 };
 
 export const sirkulasjon = [
   { opptilÅr: 1, hr: '80 - 160', sbt: '85' },
