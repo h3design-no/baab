@@ -1,0 +1,97 @@
+// PWA og sikkerhet: versjon, forhåndscache, ingen eksterne ressurser, CSP.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { VERSJON } from '../app/versjon.js';
+
+const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const les = f => readFileSync(join(ROT, f), 'utf8');
+const sw = les('service-worker.js');
+const FILER = JSON.parse(sw.match(/const FILER = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
+
+// Filer som ligger i repoet, men som appen ikke bruker.
+const UBRUKT = ['media/baab.png', 'media/baab.svg', 'media/icon.svg', 'media/icon512.png', 'media/support.svg', 'media/favicon-16x16.png'];
+
+// Filene som utrulles: alt Git sporer eller ville spore (ikke det .gitignore utelater),
+// unntatt Markdown og dotfiler, som heller ikke tas med i integritetsreferansen.
+function alleFiler() {
+  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROT, encoding: 'utf8' })
+    .split('\n')
+    .filter(f => f && !f.endsWith('.md') && !f.split('/').some(d => d.startsWith('.')) && existsSync(join(ROT, f)));
+}
+const HTML = alleFiler().filter(f => f.endsWith('.html'));
+
+test('versjonen i service-worker.js er lik app/versjon.js', () => {
+  assert.equal(sw.match(/const VERSJON = '([^']+)'/)[1], VERSJON);
+});
+
+test('forhåndscachen har nøyaktig filene appen bruker', () => {
+  for (const f of FILER) if (f !== './') assert.ok(existsSync(join(ROT, f)), `${f} finnes ikke`);
+  const appfiler = alleFiler().filter(f => !f.startsWith('tests/') && !UBRUKT.includes(f));
+  const mangler = appfiler.filter(f => !FILER.includes(f));
+  assert.deepEqual(mangler, [], 'filer som serveres, men ikke forhåndscaches');
+
+  // Følg alle lokale import-er og src/href fra HTML: alt skal være i cachen.
+  const sett = new Set();
+  const kø = [...HTML];
+  while (kø.length) {
+    const f = kø.pop();
+    if (sett.has(f)) continue;
+    sett.add(f);
+    const tekst = les(f);
+    const refs = f.endsWith('.js')
+      ? [...tekst.matchAll(/(?:import|from)\s*['"](\.[^'"]+)['"]/g)].map(m => m[1])
+      : f.endsWith('.html')
+        ? [...tekst.matchAll(/(?:src|href)="([^"#?:]+)(?:[?#][^"]*)?"/g)].map(m => m[1])
+        : f.endsWith('.css') ? [...tekst.matchAll(/url\(([^)]+)\)/g)].map(m => m[1].replace(/['"]/g, '')) : [];
+    for (const r of refs) {
+      const mål = normalize(join(dirname(f), r));
+      assert.ok(FILER.includes(mål), `${f} bruker ${mål}, som ikke er i FILER i service-worker.js`);
+      if (/\.(js|css|html)$/.test(mål)) kø.push(mål);
+    }
+  }
+});
+
+test('ingen eksterne ressurser lastes', () => {
+  for (const f of HTML) {
+    const t = les(f);
+    for (const m of t.matchAll(/<(script|link|img|iframe|source)\b[^>]*>/g)) {
+      assert.doesNotMatch(m[0], /(src|href)="(https?:)?\/\//, `${f}: ekstern ressurs ${m[0]}`);
+    }
+  }
+  for (const f of alleFiler().filter(f => /\.(js|css)$/.test(f) && !f.startsWith('tests/'))) {
+    const kode = les(f).replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(kode, /from\s*['"]https?:|import\(\s*['"]https?:|url\(\s*['"]?https?:/, `${f}: ekstern import`);
+  }
+});
+
+test('HTML følger CSP: meta-policy, ingen inline-script eller -stil', () => {
+  for (const f of HTML) {
+    const t = les(f);
+    assert.match(t, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self';/, `${f}: CSP mangler`);
+    assert.doesNotMatch(t, /<script(?![^>]*\bsrc=)[^>]*>/, `${f}: inline <script>`);
+    assert.doesNotMatch(t, /<style\b/, `${f}: <style>`);
+    assert.doesNotMatch(t, /\sstyle="/, `${f}: style-attributt`);
+    assert.doesNotMatch(t, /\son[a-z]+="/, `${f}: inline hendelse (onclick=…)`);
+  }
+});
+
+test('JS bruker ikke setAttribute("style") eller eval', () => {
+  for (const f of alleFiler().filter(f => f.endsWith('.js') && !f.startsWith('tests/'))) {
+    const t = les(f);
+    assert.doesNotMatch(t, /setAttribute\(\s*['"]style|\beval\(|new Function\(/, f);
+  }
+});
+
+test('ingen rester av v1 (Lit, CDN, Google Fonts)', () => {
+  for (const f of alleFiler().filter(f => !f.startsWith('tests/'))) {
+    if (!/\.(js|css|html|json)$/.test(f)) continue;
+    assert.doesNotMatch(les(f), /jsdelivr|googleapis|gstatic|lit-core|LitElement/, f);
+  }
+});
+
