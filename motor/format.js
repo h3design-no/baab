@@ -1,0 +1,60 @@
+// Tall- og enhetsformatering. Alle avrundingsregler er samlet her.
+//
+// Avrundingen er den samme som i v1 (logic/calculations.js i 6b23e49), regnet
+// med de samme operasjonene i samme rekkefølge, slik at tallene blir identiske.
+// Eneste forskjell i visning: desimalkomma.
+
+import { TRINN } from './enheter.js';
+
+// 1.5 → '1,5'
+export function tall(n) {
+  return String(n).replace('.', ',');
+}
+
+// Avrunding til et gitt antall desimaler, for tall v1 viste uavrundet
+// (v1 kunne bare få hele kilo, v2 tar desimaler).
+export function rund(n, desimaler = 2) {
+  const f = 10 ** desimaler;
+  return Math.round(n * f) / f;
+}
+
+// Grunnenhet → passende trinn (μg → mg → g), med 2 desimaler.
+// fastTrinn: indeks i TRINN[type] når regimet har visEnhet.
+export function skaler(verdi, type, fastTrinn) {
+  let i = fastTrinn;
+  if (i === undefined) i = verdi >= 1e6 ? 2 : verdi >= 1e3 ? 1 : 0;
+  return { num: parseFloat((verdi / 1000 ** i).toFixed(2)), enhet: TRINN[type][i] };
+}
+
+// [{num, enhet}] → '75 - 450 μg', '0,7 - 1 mg' eller '15 μg'
+export function intervall(deler) {
+  const [a, b] = deler;
+  if (!b) return `${tall(a.num)} ${a.enhet}`;
+  if (a.enhet === b.enhet) return `${tall(a.num)} - ${tall(b.num)} ${b.enhet}`;
+  // Ulike trinn (f.eks. 700 μg og 1 mg): det laveste vises i det høyestes trinn.
+  return `${tall(a.num / 1000)} - ${tall(b.num)} ${b.enhet}`;
+}
+
+// Volum i ml → '1,5 ml' / '0,2 - 0,9 ml'.
+//   volumDesimaler 0, 1 (standard) eller 2. Barn ≤ 5 kg får én desimal mer, høyst 2.
+//   dodvolumMl legges til hvert volum og vises da alltid med 2 desimaler.
+export function volum(ml, { volumDesimaler, dodvolumMl, vektKg }) {
+  let r = volumDesimaler === 0 ? 1 : volumDesimaler === 2 ? 100 : 10;
+  if (vektKg <= 5 && r <= 10) r *= 10;
+  const en = dodvolumMl
+    ? v => Math.round((v + dodvolumMl) * 100) / 100
+    : v => Math.round(v * r) / r;
+  return ml.map(v => tall(en(v))).join(' - ') + ' ml';
+}
+
+// Kort mg/ml-visning brukt i sløyfeguiden (uendret fra v1 sloyfe.html):
+// under 1 → 2 desimaler, under 10 → 1 desimal, ellers hele tall.
+export function kortMg(v) {
+  if (v < 1) return tall(v.toFixed(2));
+  if (v < 10) return tall(v.toFixed(1));
+  return String(Math.round(v));
+}
+export function kortMl(v) {
+  if (v < 1) return tall(v.toFixed(2));
+  return tall(v.toFixed(1));
+}

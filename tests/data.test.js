@@ -1,0 +1,140 @@
+// Validering av datafilene i data/. Fanger skrivefeil før de blir feildoser.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { medikamenter, fasteRader } from '../data/medikamenter.js';
+import * as tabeller from '../data/tabeller.js';
+import { faner } from '../data/faner.js';
+import { BEREGNINGER } from '../motor/beregninger.js';
+import { FELT, beregnDose } from '../motor/dose.js';
+import { GRENSER, sjekkBånd } from '../motor/grenser.js';
+import { slåOpp } from '../motor/fane.js';
+import { tolkMengde, tolkStyrke } from '../motor/enheter.js';
+
+const KLASSER = ['default', 'opioid', 'sedative', 'nmbd', 'antinmbd', 'vaso', 'benzo', 'antimuscarinic', 'local'];
+const TILLATTE_TAGGER = ['br', 'b', 'i'];
+const BÅNDFELT = Object.keys(GRENSER);
+
+function sjekkInfo(tekst, hvor) {
+  assert.equal(typeof tekst, 'string', `${hvor}: info må være tekst`);
+  assert.doesNotMatch(tekst, /^\s*test\b|dialog text|<h\d/i, `${hvor}: plassholdertekst i info`);
+  for (const [, tagg] of tekst.matchAll(/<\/?([a-z0-9]+)[^>]*>/gi)) {
+    assert.ok(TILLATTE_TAGGER.includes(tagg.toLowerCase()), `${hvor}: taggen <${tagg}> er ikke tillatt i info`);
+  }
+}
+
+test('medikamenter: bare kjente felt, gyldige enheter og klasser', () => {
+  for (const [id, med] of Object.entries(medikamenter)) {
+    for (const k of Object.keys(med)) assert.ok([...FELT, 'regimer'].includes(k), `${id}: ukjent felt «${k}»`);
+    assert.ok(med.regimer && Object.keys(med.regimer).length, `${id}: mangler regimer`);
+    for (const [rn, r] of Object.entries(med.regimer)) {
+      const hvor = `${id}.${rn}`;
+      for (const k of Object.keys(r)) assert.ok([...FELT, 'etterAlder', 'etterVekt'].includes(k), `${hvor}: ukjent felt «${k}»`);
+      assert.ok(!(r.etterAlder && r.etterVekt), `${hvor}: bruk enten etterAlder eller etterVekt`);
+      const bånd = r.etterAlder ?? r.etterVekt ?? [];
+      if (bånd.length) {
+        sjekkBånd(bånd);
+        const slag = r.etterAlder ? /Mnd|År/ : /Kg/;
+        for (const b of bånd) {
+          for (const k of Object.keys(b)) {
+            assert.ok([...FELT, ...BÅNDFELT].includes(k), `${hvor}: ukjent felt «${k}» i bånd`);
+            if (BÅNDFELT.includes(k)) assert.match(k, slag, `${hvor}: feil slags grense «${k}»`);
+          }
+        }
+      }
+      for (const variant of bånd.length ? bånd : [r]) {
+        const felt = { ...med, ...r, ...variant };
+        assert.ok(felt.navn, `${hvor}: mangler navn`);
+        assert.ok(KLASSER.includes(felt.klasse ?? 'default'), `${hvor}: ukjent klasse «${felt.klasse}»`);
+        tolkMengde(felt.dose);
+        if (felt.maks) tolkMengde(felt.maks);
+        if (felt.styrke) tolkStyrke(felt.styrke);
+        if (felt.dodvolum) assert.equal(tolkMengde(felt.dodvolum).type, 'volum', `${hvor}: dødvolum må være ml`);
+        if (felt.volumDesimaler !== undefined) assert.ok([0, 1, 2].includes(felt.volumDesimaler), `${hvor}: volumDesimaler`);
+        sjekkInfo(felt.info ?? '', hvor);
+      }
+    }
+  }
+});
+
+test('medikamenter: hvert regime kan regnes ut for alle aldre og vekter', () => {
+  for (const [id, med] of Object.entries(medikamenter)) {
+    for (const rn of Object.keys(med.regimer)) {
+      for (const alderMnd of tabeller.aldere) {
+        for (const vektKg of [0.3, 1, 5, 7.5, 25, 30, 70, 200]) beregnDose(med, rn, { alderMnd, vektKg });
+      }
+    }
+  }
+});
+
+test('faste rader: gyldige bånd, klasser og info', () => {
+  for (const [id, rad] of Object.entries(fasteRader)) {
+    for (const k of Object.keys(rad)) assert.ok(['tittel', 'klasse', 'info', 'kolonner', 'etterAlder', 'etterVekt'].includes(k), `${id}: ukjent felt «${k}»`);
+    assert.ok(KLASSER.includes(rad.klasse ?? 'default'), `${id}: ukjent klasse`);
+    sjekkInfo(rad.info ?? '', id);
+    const bånd = rad.etterAlder ?? rad.etterVekt;
+    if (bånd) {
+      sjekkBånd(bånd);
+      for (const b of bånd) assert.equal(b.kolonner?.length, 3, `${id}: hvert bånd trenger 3 kolonner`);
+    } else {
+      assert.equal(rad.kolonner?.length, 3, `${id}: trenger 3 kolonner`);
+    }
+  }
+});
+
+test('tabeller: alle båndlister er gyldige', () => {
+  let n = 0;
+  for (const [navn, verdi] of Object.entries(tabeller)) {
+    if (Array.isArray(verdi) && verdi.some(b => b && typeof b === 'object' && BÅNDFELT.some(k => k in b))) {
+      assert.doesNotThrow(() => sjekkBånd(verdi), `tabeller.${navn}`);
+      n++;
+    }
+  }
+  assert.ok(n >= 9);
+  for (const mnd of tabeller.aldere) assert.ok(tabeller.vektEstimat[mnd] > 0, `vektestimat for ${mnd} mnd`);
+  assert.deepEqual(Object.keys(tabeller.vektEstimat).map(Number), tabeller.aldere, 'vektestimat har de samme aldrene som aldere');
+});
+
+test('faner: hver rad finnes og hører til riktig blokktype; ingen navn i flere registre', () => {
+  for (const id of Object.keys(fasteRader)) assert.ok(!medikamenter[id] && !BEREGNINGER[id], `«${id}» finnes i flere registre`);
+  for (const id of Object.keys(BEREGNINGER)) assert.ok(!medikamenter[id], `«${id}» finnes i flere registre`);
+
+  const brukt = new Set();
+  for (const fane of faner) {
+    for (const blokk of fane.blokker) {
+      for (const navn of blokk.rader ?? []) {
+        const o = slåOpp(navn);
+        assert.equal(o.type, blokk.type, `${fane.id}: «${navn}» hører ikke hjemme i en «${blokk.type}»-blokk`);
+        if (o.slag === 'medikament') {
+          assert.ok(medikamenter[o.id].regimer[o.regime], `${fane.id}: «${navn}» – regimet finnes ikke`);
+          brukt.add(`${o.id}.${o.regime}`);
+        }
+      }
+    }
+  }
+  for (const [id, med] of Object.entries(medikamenter)) {
+    for (const rn of Object.keys(med.regimer)) assert.ok(brukt.has(`${id}.${rn}`), `${id}.${rn} vises ikke i noen fane`);
+  }
+});
+
+test('faner: kjente blokktyper og bare tillatte tagger i punktlister', () => {
+  const TYPER = ['tall', 'tabell', 'overskrift', 'utvikling', 'sloyfe', 'varsel', 'merknad', 'steg', 'liste', 'kilde'];
+  for (const fane of faner) {
+    assert.ok(fane.id && fane.navn, 'fane mangler id eller navn');
+    for (const b of fane.blokker) {
+      assert.ok(TYPER.includes(b.type), `${fane.id}: ukjent blokktype «${b.type}»`);
+      for (const p of b.punkter ?? []) sjekkInfo(p, `${fane.id} liste`);
+    }
+  }
+});
+
+test('hver klasse har farge i css/app.css', { skip: !exists('css/app.css') }, () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  for (const k of KLASSER) assert.match(css, new RegExp(`\\.k-${k}\\b`), `css mangler .k-${k}`);
+});
+
+function exists(sti) {
+  try { readFileSync(new URL(`../${sti}`, import.meta.url)); return true; } catch { return false; }
+}

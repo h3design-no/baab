@@ -1,0 +1,138 @@
+// v2 mot v1: hver rad i hver fane, for alle alderstrinn og mange vekter.
+// Kjør: node --test tests/
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { V1_ALDERE, v1Faner, v1Slider, v1Sloyfe } from './fasit-v1.js';
+import { avvik } from './avvik.js';
+import { faner } from '../data/faner.js';
+import { aldere } from '../data/tabeller.js';
+import { lagPasient, anslåttVekt } from '../motor/pasient.js';
+import { beregnFane } from '../motor/fane.js';
+import { sloyfeDoser } from '../motor/sloyfe.js';
+
+const FELT = ['title', 'dose', 'dose_volume', 'formula', 'class', 'dialogText'];
+const HELE_KILO = Array.from({ length: 150 }, (_, i) => String(i + 1));
+const DESIMALVEKTER = ['1.5', '2.5', '4.9', '5.1', '7.4', '7.5', '12.3', '12.7', '25.1', '29.9', '30.1', '32.9', '33.3', '53.5', '70.5', '99.9'];
+const BRANN = ['', '0', '9', '10', '14', '15', '20', '50', '100'];
+
+// v2-rad → samme form som v1
+function somV1(rad) {
+  if ('verdi' in rad) return { title: rad.tittel, dose: rad.verdi, class: rad.klasse };
+  return { title: rad.tittel, dose: rad.dose, dose_volume: rad.volum, formula: rad.perKg, class: rad.klasse, dialogText: rad.info };
+}
+
+function norm(verdi, felt) {
+  let s = String(verdi ?? '');
+  if (felt === 'class' && (s === '' || s === 'default')) s = 'default';
+  return s.replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+}
+
+const flyttallsstøy = s => /\d\.\d{6,}/.test(s);
+const bruktAvvik = new Map();
+let støy = 0;
+let avrunding = 0;
+
+// Samme tekst med tall som skiller seg med høyst én enhet i siste viste desimal.
+// Brukes bare for vekter med desimaler, som v1 ikke tok imot (skjemaet godtok
+// bare hele kilo). Der regnet v1 enkelte volum fra en allerede avrundet dose.
+function næreTall(x, y) {
+  const tall = /\d+(?:\.\d+)?/g;
+  if (x.replace(tall, '#') !== y.replace(tall, '#')) return false;
+  const a = x.match(tall) ?? [];
+  const b = y.match(tall) ?? [];
+  return a.every((t, i) => {
+    const d = Math.max((t.split('.')[1] ?? '').length, (b[i].split('.')[1] ?? '').length);
+    return Math.abs(Number(t) - Number(b[i])) <= 10 ** -d + 1e-9;
+  });
+}
+
+function sammenlign(fane, v1rader, v2rader, hvor, desimalvekt = false) {
+  assert.equal(v2rader.length, v1rader.length, `${hvor} ${fane}: antall rader`);
+  v1rader.forEach((a, i) => {
+    const b = v2rader[i];
+    for (const felt of FELT) {
+      const x = norm(a[felt], felt);
+      const y = norm(b[felt], felt);
+      if (x === y) continue;
+      if (flyttallsstøy(x) && !flyttallsstøy(y)) { støy++; continue; }
+      if (desimalvekt && næreTall(x, y)) { avrunding++; continue; }
+      const av = avvik.find(av => av.felt.includes(felt) && (!av.tittel || av.tittel.test(String(a.title)))
+        && norm(av.forvent(String(a[felt] ?? ''), felt), felt) === y);
+      if (av) { bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1); continue; }
+      assert.fail(`${hvor} ${fane} rad ${i + 1} «${a.title}» felt ${felt}:\n  v1: ${JSON.stringify(a[felt])}\n  v2: ${JSON.stringify(b[felt])}`);
+    }
+  });
+}
+
+function v2Faner(pasient) {
+  const ut = {};
+  for (const fane of faner) {
+    ut[fane.id] = beregnFane(fane, pasient).blokker.flatMap(b => b.rader ?? []).map(somV1);
+  }
+  return ut;
+}
+
+test('aldrene og vektestimatet er de samme som i v1', () => {
+  assert.deepEqual(aldere, V1_ALDERE);
+  for (let v = 0; v <= 1000; v++) {
+    const { months, estWeight } = v1Slider(v);
+    assert.equal(anslåttVekt(months), estWeight, `slider ${v} (${months} mnd)`);
+  }
+});
+
+test('alle faner: hver alder × anslått vekt og 1–150 kg og desimalvekter', () => {
+  let n = 0;
+  for (const mnd of V1_ALDERE) {
+    const vekter = [null, ...HELE_KILO, ...DESIMALVEKTER];
+    for (const vekt of vekter) {
+      const v1vekt = vekt ?? anslåttVekt(mnd);   // som i v1: oppgitt vekt er tekst, anslått er tall
+      const v1 = v1Faner(String(mnd), v1vekt, '');
+      const p = lagPasient({ alderMnd: mnd, vekt: vekt ?? '', brann: '' });
+      assert.deepEqual(p.feil, []);
+      const v2 = v2Faner(p);
+      assert.deepEqual(Object.keys(v2), Object.keys(v1));
+      for (const fane of Object.keys(v1)) {
+        sammenlign(fane, v1[fane], v2[fane], `${mnd} mnd, ${vekt ?? '~'} kg:`, DESIMALVEKTER.includes(vekt));
+      }
+      n++;
+    }
+  }
+  assert.ok(n > 5000);
+});
+
+test('brannfanen: brannprosenter × vekter', () => {
+  for (const vekt of [...HELE_KILO, ...DESIMALVEKTER]) {
+    for (const brann of BRANN) {
+      for (const mnd of [0, 36, 216]) {
+        const v1 = v1Faner(String(mnd), vekt, brann).brann;
+        const p = lagPasient({ alderMnd: mnd, vekt, brann });
+        sammenlign('brann', v1, v2Faner(p).brann, `${mnd} mnd, ${vekt} kg, ${brann} %:`, DESIMALVEKTER.includes(vekt));
+      }
+    }
+  }
+});
+
+test('sløyfeguiden: joule, adrenalin og amiodaron', () => {
+  for (const vekt of [...HELE_KILO, ...DESIMALVEKTER]) {
+    const v1 = v1Sloyfe(Number(vekt));
+    const d = sloyfeDoser(lagPasient({ alderMnd: 36, vekt }));
+    const v2 = {
+      joule: `${d.joule} J`,
+      adrMg: d.adrenalin.mgTekst, adrMl: d.adrenalin.mlTekst,
+      ami1Mg: d.amiodaron1.mgTekst, ami1Ml: d.amiodaron1.mlTekst,
+      ami2Mg: d.amiodaron2.mgTekst, ami2Ml: d.amiodaron2.mlTekst,
+    };
+    assert.deepEqual(v2, v1, `${vekt} kg`);
+  }
+});
+
+test('hvert avvik i avvik.js er i bruk', () => {
+  for (const av of avvik) {
+    if (av.brukesIkkeAvRader) continue;
+    assert.ok(bruktAvvik.get(av.id) > 0, `avviket «${av.id}» ble aldri brukt – fjern det eller rett det`);
+  }
+  console.log('Avvik brukt:', Object.fromEntries(bruktAvvik), '· flyttallsstøy i v1 erstattet:', støy,
+    '· avrunding ved desimalvekt (±1 i siste siffer):', avrunding);
+});

@@ -1,0 +1,97 @@
+// Dosekalkulatoren: (medikament, regime, pasient) → én rad i medikamenttabellen.
+//
+// Ren funksjon uten tilstand. Alle tall kommer fra data/medikamenter.js, og
+// all avrunding fra format.js.
+
+import { tolkMengde, tolkStyrke, TRINN } from './enheter.js';
+import { skaler, intervall, volum } from './format.js';
+import { velg } from './grenser.js';
+
+// Felt som kan stå på medikamentet og overstyres i regimet eller i et bånd.
+export const FELT = [
+  'navn', 'styrke', 'klasse', 'info', 'kilde', 'dose', 'maks', 'minAlderMnd',
+  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett',
+];
+
+// Slår sammen medikament → regime → alders-/vektbånd til ett sett felt.
+export function løsRegime(med, regimNavn, pasient) {
+  const regime = med.regimer?.[regimNavn];
+  if (!regime) throw new Error(`${med.navn} har ikke regimet «${regimNavn}».`);
+  const felt = {};
+  for (const kilde of [med, regime]) {
+    for (const f of FELT) if (kilde[f] !== undefined) felt[f] = kilde[f];
+  }
+  for (const båndliste of [regime.etterAlder, regime.etterVekt]) {
+    if (!båndliste) continue;
+    const bånd = velg(båndliste, pasient);
+    for (const f of FELT) if (bånd[f] !== undefined) felt[f] = bånd[f];
+  }
+  return felt;
+}
+
+// Beregner én medikamentrad. Returnerer både tekstene som vises og tallene
+// bak dem (doseGrunn i μg/μmol, volumMl), slik at sløyfeguiden kan bruke tallene.
+export function beregnDose(med, regimNavn, pasient) {
+  const r = løsRegime(med, regimNavn, pasient);
+  const tittel = r.styrke ? `${r.navn} ${r.styrke}` : r.navn;
+  const klasse = r.klasse || 'default';
+  const info = r.info || '';
+
+  if (r.minAlderMnd !== undefined && pasient.alderMnd < r.minAlderMnd) {
+    return {
+      tittel, klasse: 'default', info: '',
+      dose: 'Nedre aldrsgrense:', volum: `${r.minAlderMnd} måneder`, perKg: '',
+      underAldersgrense: true,
+    };
+  }
+
+  const dose = tolkMengde(r.dose);
+  const maks = r.maks ? tolkMengde(r.maks) : null;
+  if (maks && (maks.type !== dose.type || maks.perKg || maks.verdier.length !== 1)) {
+    throw new Error(`${r.navn}: maks «${r.maks}» passer ikke til dosen «${r.dose}».`);
+  }
+  const fastTrinn = r.visEnhet ? TRINN[dose.type].indexOf(r.visEnhet) : undefined;
+  if (fastTrinn === -1) throw new Error(`${r.navn}: visEnhet «${r.visEnhet}» passer ikke til dosen.`);
+
+  // Dose i grunnenhet, med tak.
+  const doseGrunn = dose.verdier
+    .map(v => (dose.perKg ? v * pasient.vektKg : v))
+    .map(v => (maks && v > maks.verdier[0] ? maks.verdier[0] : v));
+
+  // Volum: dose / styrke. Delt i to trinn som i v1 (først på styrken slik den
+  // er skrevet, så fra μ-trinnet til ml), for identiske flyttall.
+  let volumMl = null;
+  let volumTekst = '';
+  if (r.styrke) {
+    const s = tolkStyrke(r.styrke);
+    if (s.type !== dose.type) throw new Error(`${r.navn}: styrken «${r.styrke}» passer ikke til dosen «${r.dose}».`);
+    volumMl = doseGrunn.map(v => v / s.verdi / 10 ** s.skift);
+    const dodvolumMl = r.dodvolum ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
+    volumTekst = volum(volumMl, { volumDesimaler: r.volumDesimaler, dodvolumMl, vektKg: pasient.vektKg });
+  }
+
+  let perKg = r.etikett || '';
+  if (!r.etikett && dose.perKg) {
+    perKg = intervall(dose.verdier.map(v => skaler(v, dose.type, fastTrinn))) + '/kg';
+  }
+
+  return {
+    tittel, klasse, info,
+    dose: intervall(doseGrunn.map(v => skaler(v, dose.type, fastTrinn))),
+    volum: volumTekst,
+    perKg,
+    doseGrunn, doseType: dose.type, volumMl,
+    nåddMaks: Boolean(maks) && doseGrunn.some(v => v === maks.verdier[0]),
+  };
+}
+
+// En fast rad: teksten står ferdig i data, eventuelt valgt etter alder eller vekt.
+export function beregnFastRad(rad, pasient) {
+  let kolonner = rad.kolonner;
+  for (const båndliste of [rad.etterAlder, rad.etterVekt]) {
+    if (båndliste) kolonner = velg(båndliste, pasient).kolonner;
+  }
+  const [dose, volum, perKg] = kolonner;
+  return { tittel: rad.tittel, klasse: rad.klasse || 'default', info: rad.info || '', dose, volum, perKg };
+}
+

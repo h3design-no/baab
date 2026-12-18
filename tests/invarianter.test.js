@@ -1,0 +1,121 @@
+// Egenskaper som skal holde for alle medikamenter, aldre og vekter, uavhengig
+// av hva v1 gjorde.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { medikamenter } from '../data/medikamenter.js';
+import { aldere } from '../data/tabeller.js';
+import { faner } from '../data/faner.js';
+import { beregnDose, løsRegime } from '../motor/dose.js';
+import { beregnFane } from '../motor/fane.js';
+import { tolkMengde, tolkStyrke, TRINN } from '../motor/enheter.js';
+import { lagPasient, tolkTall } from '../motor/pasient.js';
+
+// 0,3–10 kg i steg på 0,1, deretter 0,5 til 50 og 1 til 200
+const VEKTER = [];
+for (let v = 3; v <= 100; v++) VEKTER.push(v / 10);
+for (let v = 21; v <= 100; v++) VEKTER.push(v / 2);
+for (let v = 51; v <= 200; v++) VEKTER.push(v);
+
+const nær = (a, b, rel = 1e-9) => Math.abs(a - b) <= rel * Math.max(1, Math.abs(a), Math.abs(b));
+const tallI = s => (s.replace(/,/g, '.').match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+test('medikamenter: dose, maks, volum og visning henger sammen', () => {
+  let n = 0;
+  for (const [id, med] of Object.entries(medikamenter)) {
+    for (const rn of Object.keys(med.regimer)) {
+      for (const alderMnd of aldere) {
+        for (const vektKg of VEKTER) {
+          const p = { alderMnd, vektKg };
+          const rad = beregnDose(med, rn, p);
+          const hvor = `${id}.${rn} ${alderMnd} mnd ${vektKg} kg`;
+          for (const tekst of [rad.tittel, rad.dose, rad.volum, rad.perKg]) {
+            assert.doesNotMatch(String(tekst), /NaN|undefined|Infinity|null/, hvor);
+          }
+          if (rad.underAldersgrense) continue;
+          const r = løsRegime(med, rn, p);
+          const dose = tolkMengde(r.dose);
+          const maks = r.maks ? tolkMengde(r.maks).verdier[0] : Infinity;
+
+          // dose = per kg × vekt (eller fast dose), med tak
+          rad.doseGrunn.forEach((d, i) => {
+            const forventet = Math.min(dose.perKg ? dose.verdier[i] * vektKg : dose.verdier[i], maks);
+            assert.ok(nær(d, forventet), `${hvor}: dose ${d} ≠ ${forventet}`);
+            assert.ok(d <= maks, `${hvor}: over maks`);
+          });
+          if (rad.doseGrunn.length === 2) assert.ok(rad.doseGrunn[0] <= rad.doseGrunn[1], `${hvor}: lav > høy`);
+
+          // volum × styrke = dose
+          if (r.styrke) {
+            const s = tolkStyrke(r.styrke);
+            rad.volumMl.forEach((ml, i) => {
+              assert.ok(nær(ml * s.verdi * 10 ** s.skift, rad.doseGrunn[i]), `${hvor}: volum × styrke ≠ dose`);
+            });
+            // Vist volum ligger innenfor avrundingen av det utregnede (pluss dødvolum)
+            const dv = r.dodvolum ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
+            const vist = tallI(rad.volum);
+            assert.equal(vist.length, rad.volumMl.length, `${hvor}: antall volum`);
+            vist.forEach((v, i) => {
+              assert.ok(Math.abs(v - (rad.volumMl[i] + dv)) <= 0.5 + 1e-9, `${hvor}: vist volum ${v} langt fra ${rad.volumMl[i] + dv}`);
+              const presisjon = Math.abs(v - (rad.volumMl[i] + dv));
+              assert.ok(presisjon <= 0.05 + 1e-9 || rad.volumMl[i] >= 1, `${hvor}: små volum skal ha minst én desimal (${v} for ${rad.volumMl[i]})`);
+            });
+          }
+
+          // Vist dose ligger innenfor avrundingen (2 desimaler i vist enhet)
+          const enheter = TRINN[dose.type];
+          const m = rad.dose.replace(/,/g, '.').match(/^([\d.]+)(?: - ([\d.]+))? (\S+)$/);
+          assert.ok(m, `${hvor}: uventet doseformat «${rad.dose}»`);
+          const trinn = enheter.indexOf(m[3]);
+          assert.ok(trinn >= 0, `${hvor}: ukjent enhet «${m[3]}»`);
+          const visteGrunn = [m[1], m[2]].filter(Boolean).map(Number).map(x => x * 1000 ** trinn);
+          visteGrunn.forEach((x, i) => {
+            assert.ok(Math.abs(x - rad.doseGrunn[i]) <= 0.005 * 1000 ** trinn + 1e-9, `${hvor}: vist dose ${x} ≠ ${rad.doseGrunn[i]}`);
+          });
+          n++;
+        }
+      }
+    }
+  }
+  assert.ok(n > 100000);
+});
+
+test('alle faner: ingen NaN/undefined for noen alder, vekt eller brannprosent', () => {
+  for (const alderMnd of aldere) {
+    for (const vekt of ['', '0,3', '0.8', '3', '12,5', '30', '33', '70', '200']) {
+      for (const brann of ['', '5', '25', '100']) {
+        const p = lagPasient({ alderMnd, vekt, brann });
+        assert.deepEqual(p.feil, [], `${alderMnd} mnd ${vekt} kg ${brann} %`);
+        for (const fane of faner) {
+          const tekst = beregnFane(fane, p).blokker.flatMap(b => b.rader ?? [])
+            .map(r => [r.tittel, r.verdi, r.dose, r.volum, r.perKg].filter(x => x !== undefined).join(' | ')).join('\n');
+          assert.doesNotMatch(tekst, /NaN|undefined|Infinity|"null"|\d\.\d{6,}/, `${fane.id} ${alderMnd} mnd ${vekt} kg ${brann} %`);
+        }
+      }
+    }
+  }
+});
+
+test('pasient: tolkning og grenser for vekt og brannskade', () => {
+  assert.equal(tolkTall('12,5'), 12.5);
+  assert.equal(tolkTall(' 12.5 '), 12.5);
+  assert.equal(tolkTall(''), null);
+  assert.ok(Number.isNaN(tolkTall('12,5,1')));
+  assert.ok(Number.isNaN(tolkTall('-3')));
+  assert.ok(Number.isNaN(tolkTall('1e2')));
+
+  const anslått = lagPasient({ alderMnd: 36 });
+  assert.equal(anslått.vektKg, 15);
+  assert.equal(anslått.vektAnslått, true);
+  assert.deepEqual(anslått.feil, []);
+
+  assert.equal(lagPasient({ alderMnd: 36, vekt: '16' }).vektAnslått, false);
+  assert.ok(lagPasient({ alderMnd: 36, vekt: '0,2' }).feil.length);
+  assert.ok(lagPasient({ alderMnd: 36, vekt: '201' }).feil.length);
+  assert.ok(lagPasient({ alderMnd: 36, vekt: 'abc' }).feil.length);
+  assert.ok(lagPasient({ alderMnd: 37 }).feil.length, 'ugyldig alderstrinn');
+  assert.ok(lagPasient({ alderMnd: 36, brann: '101' }).feil.length);
+  assert.equal(lagPasient({ alderMnd: 36, vekt: '150' }).advarsler.length, 1, 'stort avvik fra anslått vekt gir advarsel');
+  assert.equal(lagPasient({ alderMnd: 36, vekt: '18' }).advarsler.length, 0);
+});
