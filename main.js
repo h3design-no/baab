@@ -165,7 +165,7 @@ class CalculatorView extends LitElement {
 
     // Clear calculations if needed
     this._clearCalculations();
-    if (!months) return this._estWeight = '';
+    if (Number.isNaN(months)) return this._estWeight = '';
 
     // Round months for weight estimation (reuse existing logic)
     const roundedMonths = Math.round(months);
