@@ -1,46 +1,75 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="version" content="1.0.0">
-    <meta name="viewport" content="user-scalable=yes, initial-scale=1.0, maximum-scale=3.0, width=device-width">
-    <meta name="theme-color" content="#000000">
-    <meta name="mobile-web-app-capable" content="yes">
-    <title>BAAB | BarneAnestesi & AkuttBehandling - UNDER UTVIKLING</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" href="/media/favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" sizes="180x180" href="/media/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/media/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/media/favicon-16x16.png">
-    <meta name="description" content="Building a drug calculator tutorial">
-    <meta name="keywords" content="drug calculator, paediatric">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:title" content="Drug Calculator">
-    <meta property="og:description" content="Building a drug calculator tutorial">
-    <link rel="stylesheet" href="style.css">
-    <link rel="manifest" href="manifest.json">
-    <script nomodule src="nosupport.js"></script>
-    <script type="module" src="./main.js"></script>
-    <script>
-      if (typeof navigator.serviceWorker !== 'undefined') {
-        navigator.serviceWorker.register('service-worker.js')
-      }
-    </script>
-    
-  </head>
-  <body>
-    <div class="full-page">
-    <main id="body">
-      <calculator-view></calculator-view>
-    </main>
-    <footer>
-      <div class="footer-container">
-      <div class="footer-text"><a href="https://863.no"><img class="footer-logo" src="/media/863neo-outline-tl.svg"alt></a></div>
-      <div class="footer-text right"><a href="om.html">Om</a> | <a href="mailto:post@863.no">Kontakt</a></div>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Pediatrisk dose- og parameterkalkulator for anestesi og akuttbehandling.">
+  <title>BAAB | BarneAnestesi & AkuttBehandling - UNDER UTVIKLING</title>
+  <link rel="icon" href="media/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="app/main.js"></script>
+</head>
+<body>
+  <header class="pasient">
+    <div class="side">
+      <button type="button" class="pasientlinje" id="pasientlinje" aria-expanded="true" aria-controls="redigering">
+        <span id="pl-alder"></span><span class="skille">·</span><span id="pl-vekt"></span><span class="skille">·</span><span id="pl-brann"></span>
+        <span class="endre" id="pl-endre">Endre</span>
+      </button>
+
+      <div class="redigering" id="redigering">
+        <div class="felt hel">
+          <span class="etikett" id="alder-etikett">Alder</span>
+          <div class="alder">
+            <output id="alder-vis" for="alder" aria-live="polite"></output>
+            <button type="button" class="steg" id="alder-minus" aria-label="Yngre">−</button>
+            <input type="range" id="alder" min="0" max="35" step="1" aria-labelledby="alder-etikett">
+            <button type="button" class="steg" id="alder-pluss" aria-label="Eldre">+</button>
+          </div>
+        </div>
+        <div class="felt">
+          <label for="vekt">Vekt i kg</label>
+          <input type="text" id="vekt" inputmode="decimal" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="felt">
+          <label for="brann">Brannskade %</label>
+          <input type="text" id="brann" inputmode="decimal" autocomplete="off" placeholder="%" enterkeyhint="done">
+        </div>
+        <button type="button" class="ferdig" id="ferdig">Vis verdier</button>
       </div>
-    </footer>
-  </div>
-  </body>
+
+      <div id="meldinger"></div>
+    </div>
+  </header>
+
+  <main class="side">
+    <nav class="faner" id="faner" role="tablist" aria-label="Faner"></nav>
+    <div class="innhold" id="innhold" role="tabpanel"></div>
+  </main>
+
+  <dialog class="info" id="info">
+    <header>
+      <h2 id="info-tittel"></h2>
+      <button type="button" class="lukk" id="info-lukk" aria-label="Lukk">×</button>
+    </header>
+    <div class="tekst" id="info-tekst"></div>
+  </dialog>
+
+  <footer class="bunn">
+    <div class="side">
+      <a href="https://863.no"><img src="media/863neo-outline-tl.svg" alt="863"></a>
+      <div class="tekststorrelse" role="group" aria-label="Tekststørrelse">
+        <button type="button" id="tekst-minus" aria-label="Mindre tekst">A−</button>
+        <button type="button" id="tekst-pluss" aria-label="Større tekst">A+</button>
+      </div>
+      <span class="versjon" id="versjon"></span>
+      <span class="lenker"><a href="om.html">Om</a> | <a href="kontroll.html">Kontroll</a> | <a href="mailto:post@863.no">Kontakt</a></span>
+    </div>
+  </footer>
+</body>
 </html>

@@ -1,0 +1,520 @@
+/* Sløyfeguiden (AHLR). Flyttet uendret fra v1 sloyfe.html; bare skaleringen
+   av rotfonten og klassene som erstatter inline-stiler er nye. */
+
+html { font-size: calc(80% * var(--skala)); }
+@media (max-width: 500px) { html { font-size: calc(70% * var(--skala)); } }
+main.sloyfe { display: flex; }
+
+.sloyfe-pasient {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0.8rem 0.6rem 0;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.sloyfe-pasient a { font-size: 1.2rem; color: #51b1ff; text-decoration: none; }
+.sloyfe-pasient .anslaatt { color: #ffeb3b; font-weight: 400; }
+.advarsel-boks {
+  margin-top: 0.8rem;
+  padding: 0.8rem;
+  background-color: rgba(255,87,34,0.2);
+  border: 1px solid #ff5722;
+  border-radius: 0.5rem;
+  color: #ff8a65;
+  text-align: center;
+}
+.advarsel-tekst { color: #ff8a65; padding: 1rem; text-align: center; }
+.dempet { opacity: 0.6; }
+.summary-meta { margin-bottom: 0.8rem; color: #aaa; font-size: 0.95rem; }
+
+#body{
+  padding: 1rem;
+}
+main.sloyfe {
+  flex-direction: column;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0.6rem;
+  box-sizing: border-box;
+  color: #fff;
+  gap: 0.6rem;
+  width: 100%;
+}
+.panel {
+  width: 100%;
+  /* margin: 1rem !important; */
+  padding: 1rem;
+  background-color: rgba(255,255,255,0.06);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.8rem;
+  box-sizing: border-box;
+}
+
+/* Panel 1: Initiale tiltak */
+.initial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.initial-item {
+  padding: 0.6rem 0.8rem;
+  background-color: rgba(100,100,100,0.15);
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 3.2rem;
+}
+.span2{
+  grid-column:span 2;
+}
+.initial-item.alert { background-color: rgba(255,235,59,0.12); }
+.initial-item.joule { background-color: rgba(67,255,67,0.10); }
+.initial-label {
+  font-size: 1rem;
+  color: #bbb;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.initial-value {
+  font-size: 2rem;
+  font-weight: 500;
+  color: #fff;
+  margin-top: 0.15rem;
+  text-align: center;
+}
+.initial-item.alert .initial-value { color: #ffeb3b; }
+.initial-item.joule .initial-value { color: #43ff43; }
+
+/* Panel 2: Sløyfe / valg */
+.rhythm-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.rhythm-button {
+  width: 100%;
+  padding: 1.1rem 0.8rem;
+  border: none;
+  border-radius: 0.7rem;
+  cursor: pointer;
+  color: #fff;
+  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  align-items: center;
+}
+.rhythm-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.rhythm-button.shockable { background-color: #ef5350; }
+.rhythm-button.shockable:active { background-color: #d63b38; }
+.rhythm-button.non-shockable { background-color: #51b1ff; }
+.rhythm-button.non-shockable:active { background-color: #2a8edc; }
+.rhythm-button .label-main {
+  grid-column: 1 / -1;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.rhythm-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.rhythm-sub-label {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.rhythm-sub svg {
+  width: 100%;
+  max-width: 140px;
+  height: 36px;
+}
+
+/* Sløyfe-panel: fast struktur */
+.loop-clock-area {
+  min-height: 8.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.clock-main {
+  font-size: 6rem;
+  font-weight: 300;
+  text-align: center;
+  color: #fff;
+  letter-spacing: 0.05em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.clock-main.idle {
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: #ffeb3b;
+  letter-spacing: 0.02em;
+}
+.clock-main.overtime { color: #ff5722; }
+.clock-total {
+  font-size: 1.3rem;
+  text-align: center;
+  color: #888;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.3rem;
+}
+.loop-counter {
+  text-align: center;
+  color: #aaa;
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+.status-text {
+  font-size: 1.7rem;
+  font-weight: 500;
+  text-align: center;
+  color: #fff;
+  padding: 0.8rem;
+  min-height: 3.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.action-area {
+  min-height: 13rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.rosc-area {
+  margin-top: 0.8rem;
+}
+.rosc-btn, .resume-btn, .end-btn {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  border: none;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+}
+.rosc-btn {
+  background-color: #4caf50;
+}
+.rosc-btn:active { background-color: #3a8d3e; }
+.end-area {
+  margin-top: 2rem;
+  padding: 1rem 0.6rem;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  justify-content: center;
+}
+.end-btn {
+  width: 100%;
+  max-width: 28rem;
+  background-color: rgba(120,40,40,0.35);
+  color: #ff8a80;
+  font-size: 1.1rem;
+  padding: 0.9rem 1rem;
+  font-weight: 500;
+  border: 1px solid rgba(255,138,128,0.35);
+  border-radius: 0.5rem;
+  box-shadow: none;
+  letter-spacing: 0.02em;
+}
+.end-btn:active {
+  background-color: rgba(120,40,40,0.55);
+  color: #ffb0a8;
+}
+.resume-btn {
+  background-color: #ef5350;
+}
+.resume-btn:active { background-color: #d63b38; }
+.status-text.idle-status {
+  font-size: 2.6rem;
+  font-weight: 500;
+  color: #ff5722;
+}
+.status-text.alert {
+  color: #ffeb3b;
+  font-size: 2.4rem;
+  font-weight: 700;
+  animation: pulse 1s ease-in-out infinite;
+}
+.status-text.analyse {
+  color: #ff5722;
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.drug-section {
+  margin: 0.6rem 0 0.2rem 0;
+  animation: fadein 0.4s;
+}
+.drug-section-lead {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #ddd;
+  margin-bottom: 0.5rem;
+}
+.drug-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.drug-card {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.7rem;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  animation: fadein 0.4s;
+  box-sizing: border-box;
+}
+.drug-card .name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: block;
+}
+.drug-card .dose {
+  font-size: 1.05rem;
+  opacity: 0.9;
+  margin-top: 0.15rem;
+  display: block;
+}
+.drug-card .ml {
+  font-size: 1.9rem;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.drug-card .ml-unit {
+  font-size: 1rem;
+  font-weight: 500;
+  opacity: 0.75;
+  margin-left: 0.15rem;
+}
+.drug-card.adrenalin {
+  background-color: #cba0fa;
+  color: #1a0033;
+}
+.drug-card.amiodaron {
+  background-color: #fff;
+  color: #1a1a1a;
+}
+.drug-card .ami-label {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  margin-top: 0.15rem;
+  display: block;
+}
+.drug-card-given {
+  flex-shrink: 0;
+  padding: 0.8rem 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  background-color: #4caf50;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.drug-card-given:active { background-color: #3a8d3e; }
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Panel 3: Verktøy */
+.tool-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+.tool-button {
+  padding: 0.9rem 0.4rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #fff;
+  background-color: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+}
+.tool-button:active { background-color: rgba(255,255,255,0.18); }
+
+/* Modaler — plassert nederst på skjermen, uten å dempe resten */
+dialog {
+  background-color: rgba(15,20,40,0.98);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 0.8rem 0.8rem 0 0;
+  backdrop-filter: blur(20px);
+  max-width: 100vw;
+  width: 800px;
+  padding: 0;
+  margin: 0 auto;
+  margin-bottom: 0;
+  margin-top: auto;
+  box-shadow: 0 -8px 24px rgba(0,0,0,0.5);
+}
+dialog::backdrop {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+.modal-header {
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: #ccc;
+  font-size: 1.6rem;
+  cursor: pointer;
+  padding: 0 0.3rem;
+  font-family: inherit;
+}
+.modal-body { padding: 1.2rem; }
+.modal-footer {
+  padding: 0.8rem 1.2rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.modal-footer button {
+  padding: 0.7rem 1.2rem;
+  font-size: 1rem;
+  background-color: #51b1ff;
+  color: #fff;
+  border: none;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.dose-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dose-table th, .dose-table td {
+  padding: 0.6rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.dose-table th { color: #aaa; font-weight: 500; font-size: 0.9rem; }
+.dose-table td.value { color: #cba0fa; font-weight: 500; }
+
+.hht-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+.hht-grid h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.1rem;
+  color: #ffeb3b;
+}
+.hht-grid ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.summary-table th, .summary-table td {
+  padding: 0.5rem 0.4rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  vertical-align: top;
+}
+.summary-table th { color: #aaa; font-weight: 500; }
+.summary-table td.shockable-cell { color: #ef5350; }
+.summary-table td.non-shockable-cell { color: #51b1ff; }
+.summary-table td.rosc-cell { color: #4caf50; font-weight: 500; }
+.summary-table td.ended-cell { color: #aaa; font-weight: 500; font-style: italic; }
+.summary-empty {
+  text-align: center;
+  color: #888;
+  padding: 2rem 0;
+}
+
+.hidden { display: none !important; }
+
+@media only screen and (max-width: 500px) {
+  .clock-main { font-size: 4.6rem; }
+  .clock-main.idle { font-size: 1.6rem; }
+  .status-text { font-size: 1.4rem; }
+  .status-text.idle-status { font-size: 2rem; }
+  .status-text.alert, .status-text.analyse { font-size: 1.9rem; }
+  .initial-value { font-size: 1.5rem; }
+  .rhythm-button .label-main { font-size: 1.4rem; }
+  .rhythm-sub-label { font-size: 0.9rem; }
+  .tool-buttons { grid-template-columns: 1fr 1fr; }
+  .tool-button { font-size: 1rem; padding: 0.7rem 0.3rem; }
+  .hht-grid { grid-template-columns: 1fr; gap: 0.6rem; }
+}
+
+/* Print: kun oppsummering */
+@media print {
+  body { background: #fff; color: #000; }
+  .full-page > main, .full-page > footer, .panel, dialog:not(#dlg-summary) {
+    display: none !important;
+  }
+  dialog#dlg-summary {
+    position: static;
+    display: block !important;
+    background: #fff;
+    color: #000;
+    border: none;
+    max-width: 100%;
+    width: 100%;
+  }
+  dialog#dlg-summary::backdrop { display: none; }
+  .modal-header, .modal-footer { border-color: #999 !important; }
+  .modal-close, .modal-footer button { display: none; }
+  .summary-table th, .summary-table td { border-bottom: 1px solid #999 !important; color: #000 !important; }
+  .summary-table th { color: #555 !important; }
+  .summary-table td.shockable-cell { color: #c00 !important; }
+  .summary-table td.non-shockable-cell { color: #06c !important; }
+  .summary-table td.rosc-cell { color: #060 !important; }
+  .summary-table td.ended-cell { color: #555 !important; }
+}

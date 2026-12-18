@@ -1,0 +1,426 @@
+/* BAAB – felles stil. Mobil først; alle størrelser i rem, skalert med --skala
+   (tekststørrelse A− / A+ i bunnteksten). */
+
+:root {
+  --skala: 1;
+  --panel: rgba(255, 255, 255, 0.06);
+  --kant: rgba(255, 255, 255, 0.1);
+  --blaa: #3399ff;
+  --gul: #ffeb3b;
+  --rod: #ef5350;
+  --dempet: #aaa;
+  color-scheme: dark;
+}
+
+html { font-size: calc(100% * var(--skala)); -webkit-text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.35;
+  color: #eee;
+  background: #000 url(../media/bakgrunn.jpg) center / cover fixed;
+}
+
+a { color: #ccc; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--blaa); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.side { width: 100%; max-width: 52rem; margin: 0 auto; padding: 0 0.5rem; }
+main.side { flex: 1; padding-bottom: 2rem; }
+
+/* ---------- Pasientlinje og redigering ---------- */
+
+.pasient {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(5, 12, 30, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--kant);
+}
+
+.pasientlinje {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.5rem;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #fff;
+  border-radius: 0.5rem;
+}
+.pasientlinje .skille { color: var(--dempet); }
+.pasientlinje .anslaatt { color: var(--gul); font-weight: 400; }
+.pasientlinje .ugyldig { color: var(--rod); }
+.pasientlinje .endre {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--blaa);
+  border: 1px solid currentColor;
+  border-radius: 1em;
+  padding: 0.25em 0.9em;
+}
+.pasientlinje.blink { animation: blink 0.9s ease-out; }
+@keyframes blink {
+  from { background-color: rgba(51, 153, 255, 0.5); }
+  to { background-color: transparent; }
+}
+
+.redigering {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 0.9rem;
+}
+.felt { display: flex; flex-direction: column; gap: 0.3rem; }
+.felt.hel { grid-column: 1 / -1; }
+.felt > label, .felt > .etikett {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ddd;
+}
+.felt input[type="text"] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: #000;
+  font-size: 1.15rem;
+  text-align: center;
+}
+.felt input::placeholder { color: #666; }
+
+.alder { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; }
+.alder output { grid-column: 1 / -1; font-size: 1.5rem; font-weight: 500; color: #fff; }
+.steg {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--kant);
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+}
+input[type="range"] {
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--blaa);
+  touch-action: pan-y;
+  background: transparent;
+}
+
+.ferdig {
+  grid-column: 1 / -1;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--blaa);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.melding {
+  margin: 0 0.5rem 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+}
+.melding.feil { background: rgba(239, 83, 80, 0.2); border: 1px solid var(--rod); color: #ffb0a8; }
+.melding.advarsel { background: rgba(255, 235, 59, 0.12); border: 1px solid var(--gul); color: #fff59d; }
+
+/* ---------- Faner ---------- */
+
+.faner {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.faner::-webkit-scrollbar { display: none; }
+.faner button {
+  flex: 1 0 auto;
+  min-height: 2.9rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--kant);
+  border-bottom: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--panel);
+  color: #ddd;
+  font-size: 1rem;
+  backdrop-filter: blur(20px);
+}
+.faner button[aria-selected="true"] { background: rgba(255, 255, 255, 0.18); color: #fff; font-weight: 600; }
+
+.innhold {
+  padding: 0.6rem;
+  background: var(--panel);
+  border: 1px solid var(--kant);
+  border-radius: 0 0 0.5rem 0.5rem;
+  backdrop-filter: blur(20px);
+}
+
+/* ---------- Intro ---------- */
+
+.intro { padding: 1rem 0.5rem; color: #fff; }
+.intro img { display: block; width: min(60%, 18rem); margin: 1rem auto 2rem; }
+.intro p { margin: 0.6rem 0; }
+
+/* ---------- Blokker ---------- */
+
+.utvikling {
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  border: 1px dashed var(--gul);
+  border-radius: 0.6rem;
+  color: var(--gul);
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.overskrift { margin: 1.6rem 0 0.4rem; color: #fff; font-size: 1.3rem; font-weight: 500; text-align: center; }
+.undertittel {
+  margin: 1rem 0 0;
+  padding: 0.5rem 0.2rem;
+  border-bottom: 2px solid var(--kant);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+/* Figurer (normalverdier o.l.) */
+.tall {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 0.25rem;
+  margin: 0.9rem 0;
+  padding: 0.3rem;
+  border-radius: 0.6rem;
+  background: rgba(100, 100, 100, 0.12);
+  color: #fff;
+  text-align: center;
+}
+.tall figure { margin: 0; padding: 0.5rem 0.6rem; min-width: 4.5rem; }
+.tall figcaption { font-size: 0.75rem; color: inherit; opacity: 0.9; margin-bottom: 0.25rem; }
+.tall figure span { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tall.stor figure span { font-size: 1.7rem; }
+.tall.stor figcaption { font-size: 0.9rem; }
+.tall .blue { color: #51b1ff; }
+.tall .green { color: #43ff43; }
+.tall .red { color: #ff5722; }
+.tall .yellow { color: #ffff88; }
+
+/* Medikamenttabell. Smal flate: hver rad blir et kort i to linjer. */
+.tabell { container-type: inline-size; }
+.rad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  padding: 0.35rem 0;
+  border-bottom: 2px solid var(--kant);
+}
+.rad .navn {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: 0.7em;
+  background: var(--etikett);
+  color: #000;
+  text-align: left;
+  font-size: 0.95rem;
+  box-shadow: 2px 2px 3px 1px inset rgba(0, 0, 0, 0.6);
+}
+.rad .navn span { background: var(--etikett-bak, transparent); }
+.rad .dose, .rad .volum, .rad .perkg {
+  color: var(--farge);
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rad .maks {
+  margin-left: 0.35em;
+  padding: 0 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 0.3em;
+  font-size: 0.7em;
+  font-weight: 600;
+  vertical-align: 0.15em;
+  opacity: 0.85;
+}
+
+@container (max-width: 34rem) {
+  .rad {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas: "navn navn navn" "dose volum perkg";
+    padding: 0.5rem 0;
+  }
+  .rad .navn { grid-area: navn; }
+  .rad .dose { grid-area: dose; text-align: left; }
+  .rad .volum { grid-area: volum; text-align: center; font-size: 1.15em; font-weight: 700; }
+  .rad .perkg { grid-area: perkg; opacity: 0.8; }
+}
+
+/* Farger per medikamentklasse (feltet klasse i data/medikamenter.js) */
+.k-default { --farge: #fff; --etikett: #ffffffdd; }
+.k-opioid { --farge: #90caf9; --etikett: #90caf9dd; }
+.k-sedative { --farge: #ffeb3b; --etikett: #ffeb3bdd; }
+.k-benzo { --farge: #f58e2f; --etikett: #f58e2fdd; }
+.k-antimuscarinic { --farge: #4caf50; --etikett: #4caf50dd; }
+.k-vaso { --farge: #cba0fa; --etikett: #cba0fadd; }
+.k-local { --farge: #a0a0a0; --etikett: #a0a0a0dd; }
+.k-nmbd { --farge: #ef5350; --etikett: #ef5350dd; }
+.k-antinmbd {
+  --farge: #fff;
+  --etikett: linear-gradient(157deg, #ef5350de 9%, #ffffffde 9%, #ffffffde 26%, #ef5350de 26%, #ef5350de 42%, #ffffffde 42%, #ffffffde 59%, #ef5350de 59%, #ef5350de 74%, #ffffffde 74%, #ffffffde 91%, #ef5350de 91%);
+  --etikett-bak: #ffffffaa;
+}
+
+/* Anafylaksi */
+.varsel { margin: 0.5rem 0; padding: 1rem; border-radius: 0.6rem; background: var(--rod); color: #fff; text-align: center; }
+.varsel strong { display: block; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.varsel span { text-transform: uppercase; }
+.merknad { padding-top: 0.8rem; color: #fff; text-align: center; }
+.steg-tittel {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.5rem 0 0.6rem;
+  border-bottom: 2px solid var(--kant);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.steg-tittel .nr {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+}
+.liste { margin: 0.6rem 0; padding-left: 1.4rem; color: #eee; line-height: 1.5; }
+.liste li { margin: 0.3rem 0; }
+.kilde { padding-top: 1.5rem; color: var(--dempet); font-size: 0.8rem; }
+
+.sloyfeknapp {
+  display: block;
+  margin: 1rem 0 0.5rem;
+  padding: 1.2rem;
+  border-radius: 0.7rem;
+  background: var(--rod);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.sloyfeknapp:active { background: #d63b38; }
+
+.ingen-verdier { padding: 2rem 1rem; color: #fff; text-align: center; font-size: 1.1rem; }
+
+/* ---------- Dialog ---------- */
+
+dialog.info {
+  width: min(40rem, calc(100vw - 1.5rem));
+  padding: 0;
+  border: 1px solid var(--kant);
+  border-radius: 0.7rem;
+  background: rgba(5, 15, 40, 0.96);
+  color: #fff;
+}
+dialog.info::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.info header { display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--kant); }
+dialog.info h2 { flex: 1; margin: 0; font-size: 1.2rem; color: var(--farge); }
+dialog.info .tekst { padding: 1rem; line-height: 1.5; }
+dialog.info .mangler { color: var(--dempet); font-style: italic; }
+.lukk { min-width: 2.75rem; min-height: 2.75rem; border: 0; background: none; color: #ccc; font-size: 1.6rem; }
+
+/* ---------- Bunntekst ---------- */
+
+.bunn {
+  margin-top: auto;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.85rem;
+}
+.bunn .side { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.6rem 0.5rem; }
+.bunn img { height: 1rem; width: auto; display: block; }
+.bunn .lenker { margin-left: auto; }
+.bunn .versjon { color: #888; }
+.tekststorrelse { display: flex; gap: 0.25rem; }
+.tekststorrelse button {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--kant);
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+/* ---------- Enkle tekstsider (om, kontroll) ---------- */
+
+.tekstside { max-width: 52rem; margin: 0 auto; padding: 1rem; color: #eee; }
+.tekstside img.logo { display: block; width: min(60%, 18rem); margin: 1rem auto 2rem; }
+.tekstside p { margin: 0 0 1.2rem; }
+.ikon { width: 1.2em; height: 1.2em; vertical-align: -0.2em; fill: currentColor; }
+
+.testversjon {
+  padding: 0.3rem;
+  background: #b71c1c;
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+}
+
+/* Kontrollsiden */
+.kontroll { max-width: 80rem; }
+.kontroll h1 { font-size: 1.5rem; }
+.kontroll h2 { margin-top: 2rem; font-size: 1.3rem; border-bottom: 1px solid var(--kant); padding-bottom: 0.3rem; }
+.kontroll h3 { font-size: 1.05rem; margin: 1.2rem 0 0.4rem; }
+.kontroll table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: rgba(0, 0, 0, 0.45); }
+.kontroll th, .kontroll td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--kant); text-align: left; vertical-align: top; }
+.kontroll th { color: var(--dempet); font-weight: 500; }
+.kontroll ul, .kontroll ol { margin: 0; padding-left: 1.2rem; }
+.kontroll .mangler { color: var(--gul); }
+.kontroll code { color: #9cdcfe; }
+@media (max-width: 40rem) { .kontroll table { display: block; overflow-x: auto; } }
+
+/* Smal skjerm: fanene i to rader à tre, så ingen fane er skjult utenfor skjermen. */
+@media (max-width: 34rem) {
+  .faner { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+  .faner button { padding: 0.5rem 0.3rem; border-radius: 0.5rem 0.5rem 0 0; }
+}
