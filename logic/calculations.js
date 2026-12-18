@@ -147,7 +147,7 @@ export function urineProduction() {
   return [{title: 'Urinproduksjon ' + uProd.formel, dose: uProd.prod + ' ml/t', class: 'yellow'}];
 }
 export function urineVolume() {
-  let uSize  = _age*30 + 30;
+  let uSize  = Math.round(_age*30 + 30);
 
   return [{title: 'Blærevolum', dose: `${uSize} ml`, class: 'yellow'}];
 }

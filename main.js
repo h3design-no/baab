@@ -151,6 +151,10 @@ class CalculatorView extends LitElement {
       months = Math.round(18 + ((sliderValue - 450) / (1000 - 450)) * (216 - 18));
     }
 
+    // Over 18 mnd vises alder i hele år: rund til samme verdi som vises,
+    // så beregningene ikke varierer innenfor samme viste alder
+    if (months >= 19) months = Math.ceil(months / 12) * 12;
+
     this._currentMonths = months; // Update for form submission
 
     let ageText = "";
