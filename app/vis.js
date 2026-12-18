@@ -20,7 +20,7 @@ function figur(rad, visGrunnlag) {
   return h('button', {
     type: 'button',
     class: `figur ${rad.klasse || ''}`,
-    title: rad.grunnlag.join('\n'),
+    title: [rad.navn, ...rad.grunnlag].filter(Boolean).join('\n'),
     onclick: () => visGrunnlag(rad),
   }, innhold);
 }
@@ -45,7 +45,11 @@ export function blokk(b, kontekst) {
   switch (b.type) {
     case 'tall':
       // Seks figurer eller flere: fast rutenett i to linjer (8 → 4 + 4). Ellers brytes linja fritt.
-      return h('div', { class: `tall${b.stor ? ' stor' : ''}${b.rader.length >= 6 ? ` rutenett kol-${Math.ceil(b.rader.length / 2)}` : ''}` },
+      // sisteForSeg: den siste figuren får en egen kolonne til høyre (6 + 1 → 3 + 3 | 1).
+      const n = b.rader.length - (b.sisteForSeg ? 1 : 0);
+      const rutenett = b.rader.length >= 6
+        ? ` rutenett kol-${Math.ceil(n / 2) + (b.sisteForSeg ? 1 : 0)}${b.sisteForSeg ? ' siste-for-seg' : ''}` : '';
+      return h('div', { class: `tall${b.stor ? ' stor' : ''}${rutenett}` },
         b.rader.map(r => figur(r, kontekst.visGrunnlag)));
     case 'tabell':
       return h('div', { class: 'tabell' },

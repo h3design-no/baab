@@ -123,7 +123,7 @@ function visInfo(rad) {
 function visGrunnlag(rad) {
   const d = $('info');
   d.className = 'info k-default';
-  $('info-tittel').textContent = rad.tittel || 'Grunnlag';
+  $('info-tittel').textContent = rad.navn || rad.tittel || 'Grunnlag';
   $('info-tekst').replaceChildren(h('div', { class: `grunnlag-verdi ${rad.klasse}` }, rad.verdi), grunnlagListe(rad));
   d.showModal();
 }

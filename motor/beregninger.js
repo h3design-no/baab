@@ -2,7 +2,10 @@
 // diurese, blod og anafylaksiprotokollen. Tallene står i data/tabeller.js.
 //
 // Hver funksjon tar pasienten og returnerer en liste med rader:
-//   figurer (type 'tall'):   { tittel, verdi, klasse, grunnlag? }
+//   figurer (type 'tall'):   { tittel, verdi, klasse, navn?, grunnlag? }
+//
+// tittel er den korte overskriften på figuren (RF); navn er det fulle navnet
+// (Respirasjonsfrekvens) som brukes i forklaringsdialogen.
 //
 // grunnlag er en liste med korte linjer som forklarer hvor verdien kommer fra
 // (formel med pasientens tall, eller hvilket alders-/vektbånd et tabelloppslag
@@ -21,7 +24,7 @@ const oppslag = (liste, p) => `Tabell: ${båndTekst(liste, p)}`;
 
 export function respirasjon(p) {
   return [{
-    tittel: 'RF', verdi: velg(T.respirasjonsfrekvens, p).verdi, klasse: 'blue',
+    tittel: 'RF', navn: 'Respirasjonsfrekvens', verdi: velg(T.respirasjonsfrekvens, p).verdi, klasse: 'blue',
     grunnlag: ['Normalverdi', oppslag(T.respirasjonsfrekvens, p)],
   }];
 }
@@ -31,8 +34,8 @@ export function tidalvolum(p) {
   const fra = rund(p.vektKg * fraMlPerKg);
   const til = rund(p.vektKg * tilMlPerKg);
   return [{
-    tittel: 'TV', verdi: `${tall(fra)} - ${tall(til)}`, klasse: 'blue',
-    grunnlag: [`Tidalvolum ${fraMlPerKg}–${tilMlPerKg} ml/kg × ${kg(p)}`],
+    tittel: 'TV', navn: 'Tidalvolum', verdi: `${tall(fra)} - ${tall(til)}`, klasse: 'blue',
+    grunnlag: [`${fraMlPerKg}–${tilMlPerKg} ml/kg × ${kg(p)}`],
   }];
 }
 
@@ -40,8 +43,8 @@ export function sirkulasjon(p) {
   const { hr, sbt } = velg(T.sirkulasjon, p);
   const grunnlag = ['Normalverdi', oppslag(T.sirkulasjon, p)];
   return [
-    { tittel: 'HR', verdi: hr, klasse: 'green', grunnlag },
-    { tittel: 'SBT', verdi: sbt, klasse: 'green', grunnlag },
+    { tittel: 'HR', navn: 'Hjertefrekvens', verdi: hr, klasse: 'green', grunnlag },
+    { tittel: 'SBT', navn: 'Systolisk blodtrykk', verdi: sbt, klasse: 'green', grunnlag },
   ];
 }
 
@@ -60,12 +63,12 @@ export function luftvei(p) {
   const lma = velg(T.larynxmaske, p).str;
   const grunnlag = [oppslag(T.luftvei, p)];
   return [
-    { tittel: 'Tube størrelse', verdi: l.tube, klasse: '', grunnlag },
-    { tittel: 'Lengde', verdi: `${l.lengde} cm`, klasse: '', grunnlag },
-    { tittel: 'MAC', verdi: l.blad, klasse: '', grunnlag },
+    { tittel: 'Tube', navn: 'Endotrakealtube, størrelse', verdi: l.tube, klasse: '', grunnlag },
+    { tittel: 'Lengde', navn: 'Tubelengde', verdi: `${l.lengde} cm`, klasse: '', grunnlag },
+    { tittel: 'MAC', navn: 'Laryngoskopblad (Macintosh)', verdi: l.blad, klasse: '', grunnlag },
     { tittel: 'Maske', verdi: `# ${l.maske}`, klasse: '', grunnlag },
     { tittel: 'Svelgtube', verdi: l.svelgtube, klasse: '', grunnlag },
-    { tittel: 'LMA', verdi: `# ${lma}`, klasse: '', grunnlag: [oppslag(T.larynxmaske, p)] },
+    { tittel: 'LMA', navn: 'Larynxmaske', verdi: `# ${lma}`, klasse: '', grunnlag: [oppslag(T.larynxmaske, p)] },
   ];
 }
 
@@ -147,14 +150,14 @@ export function brann(p) {
 
   if (p.vektKg > k.grenseKg) {
     return [
-      { tittel: 'Ringer-Ac.', verdi: `${tall(rund(parkland))} ml`, klasse: '', grunnlag: formel },
+      { tittel: 'Ringer-Ac.', navn: 'Ringer-acetat, første døgn', verdi: `${tall(rund(parkland))} ml`, klasse: '', grunnlag: formel },
       { tittel: 'Hastighet: første 8t / neste 16t', verdi: `${tall(første8.toFixed(0))} ml/t / ${tall(neste16.toFixed(0))} ml/t`, klasse: '', grunnlag: fordeling },
       { tittel: 'Basalbehov', verdi: 'Vanligvis ikke nødvendig', klasse: '', grunnlag: [`Vekt over ${k.grenseKg} kg`] },
     ];
   }
   const d = p.vektKg > k.smaabarnKg ? 0 : 1;
   return [
-    { tittel: 'Ringer-Ac./Plasmalyte', verdi: `${tall(rund(parkland))} ml`, klasse: '', grunnlag: formel },
+    { tittel: 'Ringer-Ac./Plasmalyte', navn: 'Ringer-acetat / Plasmalyte, første døgn', verdi: `${tall(rund(parkland))} ml`, klasse: '', grunnlag: formel },
     { tittel: 'Hastighet: første 8t | neste 16t', verdi: `${tall(første8.toFixed(d))} ml/t | ${tall(neste16.toFixed(d))} ml/t`, klasse: '', grunnlag: fordeling },
     {
       tittel: 'Basalbehov Plasmalyte Glucos', verdi: `${tall(rund(hs50))} ml/døgn`, klasse: '',
@@ -179,7 +182,7 @@ export function diurese(p) {
       tittel: 'Blærevolum', verdi: `${blære} ml`, klasse: 'yellow',
       grunnlag: [`Alder i år × ${mlPerÅr} + ${tilleggMl} ml = ${tall(rund(år(p)))} × ${mlPerÅr} + ${tilleggMl}`, 'Rundet til hele ml'],
     },
-    { tittel: 'Kateterstørrelse', verdi: `${velg(T.kateter, p).fr} fr`, klasse: 'yellow', grunnlag: [oppslag(T.kateter, p)] },
+    { tittel: 'Kateterstørrelse', navn: 'Urinkateter, størrelse', verdi: `${velg(T.kateter, p).fr} fr`, klasse: 'yellow', grunnlag: [oppslag(T.kateter, p)] },
   ];
 }
 
@@ -217,7 +220,7 @@ export function hypotensjon(p) {
   const verdi = b.tekst ?? `< ${b.grunnverdi + b.perÅr * Math.floor(år(p))}`;
   const grunnlag = [oppslag(T.hypotensjon, p)];
   if (b.tekst === undefined) grunnlag.unshift(`${b.grunnverdi} + ${b.perÅr} × alder i hele år (${Math.floor(år(p))})`);
-  return [{ tittel: 'Hypotensjon SBT', verdi, klasse: 'red', grunnlag }];
+  return [{ tittel: 'Hypotensjon SBT', navn: 'Hypotensjon, systolisk blodtrykk', verdi, klasse: 'red', grunnlag }];
 }
 
 export function anafylaksiVaeske(p) {

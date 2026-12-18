@@ -2,6 +2,8 @@
 //
 // En fane er en liste med blokker. Blokktyper:
 //   { type: 'tall', rader: [...] }                  figurer (normalverdier o.l.); stor: true gir større tall
+//                                                   sisteForSeg: true gir den siste figuren en egen
+//                                                   kolonne til høyre når figurene står i to linjer
 //   { type: 'tabell', overskrift?, rader: [...] }    medikamenttabell
 //   { type: 'overskrift', tekst }
 //   { type: 'utvikling', tekst? }                    gult «under utvikling»-banner
@@ -20,17 +22,17 @@
 // Testene sjekker at hvert navn finnes og hører til riktig blokktype.
 
 const vitalia = ['respirasjon', 'tidalvolum', 'sirkulasjon', 'blodvolum'];
-// Respirasjon og luftveisutstyr i én blokk, sirkulasjon i en annen.
-const luftveier = ['respirasjon', 'tidalvolum', 'luftvei'];
-const sirkulasjon = ['sirkulasjon', 'blodvolum'];
+// Oversikt og Stans: RF, TV, HR og SBT i én blokk; luftveisutstyr og blodvolum i en annen.
+const normalverdier = ['respirasjon', 'tidalvolum', 'sirkulasjon'];
+const luftveiOgBlod = ['luftvei', 'blodvolum'];
 
 export const faner = [
   {
     id: 'oversikt',
     navn: 'Oversikt',
     blokker: [
-      { type: 'tall', rader: luftveier },
-      { type: 'tall', rader: sirkulasjon },
+      { type: 'tall', rader: normalverdier },
+      { type: 'tall', rader: luftveiOgBlod, sisteForSeg: true },
       {
         type: 'tabell',
         rader: [
@@ -73,10 +75,10 @@ export const faner = [
       { type: 'tabell', overskrift: 'Adrenalin: fra 1. sløyfe ved PEA/asystole eller fra 2. sjokk ved VF/VT', rader: ['adrenalin.stans'] },
       { type: 'tabell', overskrift: 'Amiodaron (Cordarone) etter 2. mislykkede sjokk', rader: ['amiodaron.dose1'] },
       { type: 'tabell', overskrift: 'Amiodaron (Cordarone) etter 3. mislykkede sjokk', rader: ['amiodaron.dose2'] },
-      { type: 'overskrift', tekst: 'Respirasjon og luftveier' },
-      { type: 'tall', rader: luftveier },
-      { type: 'overskrift', tekst: 'Sirkulasjon' },
-      { type: 'tall', rader: sirkulasjon },
+      { type: 'overskrift', tekst: 'Normalverdier' },
+      { type: 'tall', rader: normalverdier },
+      { type: 'overskrift', tekst: 'Luftveier og blodvolum' },
+      { type: 'tall', rader: luftveiOgBlod, sisteForSeg: true },
     ],
   },
 

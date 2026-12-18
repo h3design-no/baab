@@ -256,7 +256,10 @@ input[type="range"] {
 .kol-3 { --kol: 3; }
 .kol-4 { --kol: 4; }
 .kol-5 { --kol: 5; }
-@container (max-width: 21em) { .tall.kol-4, .tall.kol-5 { --kol: 3; } }
+/* Siste figur i egen kolonne til høyre, over begge linjene (blodvolum ved luftveisutstyret). */
+.tall.siste-for-seg > :last-child { grid-column: -2; grid-row: 1 / span 2; align-self: center; }
+@container (max-width: 21em) { .tall.kol-4, .tall.kol-5 { --kol: 3; }
+  .tall.siste-for-seg > :last-child { grid-column: auto; grid-row: auto; } }
 /* Bred flate: alle figurene på én linje når de får plass. */
 @container (min-width: 44em) { .tall.rutenett { display: flex; } .rutenett .figur { min-width: 5.5rem; } }
 

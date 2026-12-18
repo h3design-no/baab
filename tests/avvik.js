@@ -33,6 +33,7 @@ const NYE_TITLER = [
   [/^Parkland: Ringer-Ac\.\/Plasmalyte$/, 'Ringer-Ac./Plasmalyte'],
   [/^Basalbehov\(H&S50%\): Plasmalyte Glucos$/, 'Basalbehov Plasmalyte Glucos'],
   [/^Hastighet H&S50%$/, 'Hastighet basalbehov'],
+  [/^Tube størrelse$/, 'Tube'],
 ];
 
 export const avvik = [
@@ -40,7 +41,8 @@ export const avvik = [
     id: 'formel-i-grunnlag',
     felt: ['title'],
     forvent: v1 => NYE_TITLER.find(([re]) => re.test(v1))?.[1] ?? v1,
-    grunn: 'Formelen er tatt ut av overskriften («TV 6-8 ml/kg» → «TV», «Parkland: Ringer-Ac.» → «Ringer-Ac.») '
+    grunn: 'Formelen er tatt ut av overskriften («TV 6-8 ml/kg» → «TV», «Parkland: Ringer-Ac.» → «Ringer-Ac.»; '
+      + 'dessuten «Tube størrelse» → «Tube») '
       + 'og vises i stedet som grunnlag ved trykk eller hover på verdien, sammen med pasientens tall og '
       + 'hvilket alders-/vektbånd et oppslag traff. Verdiene er uendret.',
     status: 'til godkjenning',
