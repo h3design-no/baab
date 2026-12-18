@@ -1,0 +1,12 @@
+# Alt som ikke er en del av appen, holdes utenfor imaget.
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+CLAUDE.md
+*.local.md
+ignore
+# Testene kjøres med Node, ikke i nettleseren, men kontroll.html leser avvikslista.
+tests
+!tests/avvik.js

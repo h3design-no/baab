@@ -24,7 +24,22 @@ function alleFiler() {
     .split('\n')
     .filter(f => f && !f.endsWith('.md') && !f.split('/').some(d => d.startsWith('.')) && existsSync(join(ROT, f)));
 }
-const HTML = alleFiler().filter(f => f.endsWith('.html'));
+
+// .dockerignore bestemmer hva som kommer med i imaget (Dockerfile: COPY . …).
+// Enkel tolkning av formatet: navn, mappe/, * innenfor ett ledd og !unntak;
+// siste regel som treffer, gjelder.
+const IGNORER = les('.dockerignore').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
+  .map(l => {
+    const ikke = l.startsWith('!');
+    const m = (ikke ? l.slice(1) : l).replace(/\/$/, '');
+    const re = new RegExp(`^${m.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}(/.*)?$`);
+    return { ikke, re };
+  });
+// drift/ (nginx-oppsettet) er med i byggekonteksten, men Dockerfile fjerner den fra webroten.
+assert.match(les('Dockerfile'), /^RUN rm -r \/usr\/share\/nginx\/html\/drift$/m);
+const iImaget = f => !f.startsWith('drift/') && !IGNORER.reduce((ute, r) => (r.re.test(f) ? !r.ikke : ute), false);
+const SERVERT = alleFiler().filter(iImaget);
+const HTML = SERVERT.filter(f => f.endsWith('.html'));
 
 test('versjonen i service-worker.js er lik app/versjon.js', () => {
   assert.equal(sw.match(/const VERSJON = '([^']+)'/)[1], VERSJON);
@@ -32,7 +47,9 @@ test('versjonen i service-worker.js er lik app/versjon.js', () => {
 
 test('forhåndscachen har nøyaktig filene appen bruker', () => {
   for (const f of FILER) if (f !== './') assert.ok(existsSync(join(ROT, f)), `${f} finnes ikke`);
-  const appfiler = alleFiler().filter(f => !f.startsWith('tests/') && !UBRUKT.includes(f));
+  // Alt som forhåndscaches, må finnes i imaget, ellers feiler installasjonen av service workeren.
+  for (const f of FILER) if (f !== './') assert.ok(iImaget(f), `${f} er i FILER, men holdes utenfor imaget av .dockerignore`);
+  const appfiler = SERVERT.filter(f => !UBRUKT.includes(f));
   const mangler = appfiler.filter(f => !FILER.includes(f));
   assert.deepEqual(mangler, [], 'filer som serveres, men ikke forhåndscaches');
 
