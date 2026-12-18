@@ -14,7 +14,22 @@ function settSkala(i) {
   return trinn;
 }
 
+// Produksjonsadressen. Alle andre verter (test-URL, lokal utvikling) får et
+// rødt «TESTVERSJON»-banner øverst, så en testversjon aldri forveksles med
+// den som er i bruk. Banneret forsvinner av seg selv når koden kjører i produksjon.
+export const PRODUKSJON = 'baab.863.no';
+
+function testbanner() {
+  if (location.hostname === PRODUKSJON) return;
+  const b = document.createElement('div');
+  b.className = 'testversjon';
+  b.setAttribute('role', 'note');
+  b.textContent = `TESTVERSJON – ikke ${PRODUKSJON}`;
+  document.body.prepend(b);
+}
+
 export function startFelles() {
+  testbanner();
   let trinn = STANDARD;
   try {
     const lagret = Number(localStorage.getItem(NØKKEL));
