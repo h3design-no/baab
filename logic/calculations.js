@@ -154,9 +154,9 @@ export function urineVolume() {
 export function urineCatheter() {
   let uCat
 
-  if (_age < 1) uCat = '6-8';
-  else if (_age < 2) uCat = '8-10';
-  else if (_age < 5) uCat = '10';
+  if (_age < 0.5) uCat = '6';
+  else if (_age < 8) uCat = '8';
+  else if (_age < 11) uCat = '10';
   else uCat = '12';
 
   return [{title: 'Kateterstørrelse', dose: `${uCat} fr`, class: 'yellow'}];
