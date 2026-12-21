@@ -132,8 +132,22 @@ function visInfo(rad) {
   const info = h('div', {});
   if (rad.info) info.innerHTML = rad.info;   // betrodd tekst fra data/ (hviteliste testet)
   else info.append(h('span', { class: 'mangler' }, 'Ingen informasjon lagt inn ennå.'));
-  $('info-tekst').replaceChildren(...[grunnlagListe(rad), info].filter(Boolean));
+  $('info-tekst').replaceChildren(...[preparatListe(rad), grunnlagListe(rad), info].filter(Boolean));
   d.showModal();
+}
+
+// Preparatnavn: de som finnes i formen som brukes først, så de andre samlet
+// etter merknaden («Finnes bare som tabletter: …»).
+function preparatListe(rad) {
+  if (!rad.preparater?.length) return null;
+  const samme = rad.preparater.filter(p => !p.merknad);
+  const andre = new Map();
+  for (const p of rad.preparater) if (p.merknad) andre.set(p.merknad, [...(andre.get(p.merknad) ?? []), p]);
+  return h('div', { class: 'preparater' },
+    h('div', { class: 'grunnlag-tittel' }, 'Preparater'),
+    samme.length ? h('p', {}, samme.map(p => p.navn).join(', ')) : null,
+    [...andre].map(([merknad, liste]) => h('p', { class: 'andre-former' },
+      h('span', {}, `${merknad[0].toUpperCase()}${merknad.slice(1)}: `), liste.map(p => p.navn).join(', '))));
 }
 
 // Figur (normalverdi o.l.): verdien og grunnlaget for den.

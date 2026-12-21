@@ -14,7 +14,7 @@
 // filene, og FILER skal liste hver fil som serveres (tests/pwa.test.js).
 
 const VERSJON = '2.0.0-dev.1';
-const INNHOLD = '398c340274e13963';
+const INNHOLD = '1cbd9bdb7d350455';
 const CACHE = `baab-${VERSJON}-${INNHOLD}`;
 
 const FILER = [
@@ -41,9 +41,11 @@ const FILER = [
   'motor/format.js',
   'motor/grenser.js',
   'motor/pasient.js',
+  'motor/preparater.js',
   'motor/sloyfe.js',
   'data/faner.js',
   'data/medikamenter.js',
+  'data/preparater.js',
   'data/tabeller.js',
   'tests/avvik.js',
   'media/863neo-outline-tl.svg',

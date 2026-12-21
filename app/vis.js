@@ -32,9 +32,11 @@ function verdi(tekst) {
   return deler.flatMap((d, i) => [i ? ' ' : null, h('span', { class: 'hel' }, i < deler.length - 1 ? `${d} -` : d)]);
 }
 
-function medikamentrad(rad, visInfo) {
+// treffNavn: preparatnavnet søket traff (vises under navnet).
+function medikamentrad(rad, visInfo, treffNavn) {
   return h('div', { class: `rad k-${rad.klasse || 'default'}` },
-    h('button', { type: 'button', class: 'navn', onclick: () => visInfo(rad) }, h('span', {}, rad.tittel)),
+    h('button', { type: 'button', class: 'navn', onclick: () => visInfo(rad) }, h('span', {}, rad.tittel),
+      treffNavn ? h('small', { class: 'treff-navn' }, treffNavn) : null),
     h('div', { class: 'dose' }, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null, verdi(rad.dose)),
     h('div', { class: 'volum' }, verdi(rad.volum)),
     h('div', { class: 'perkg' }, verdi(rad.perKg)));
@@ -49,12 +51,17 @@ function ordnetTabell(b, kontekst) {
   const o = kontekst.ordning;
   const rader = h('div', { class: 'rader' });
   const teller = h('span', { class: 'treff', 'aria-live': 'polite' });
-  const rad = r => medikamentrad(r, kontekst.visInfo);
+  let q = '';
+  const har = t => t.toLocaleLowerCase('nb').includes(q);
+  // Treff i navn eller gruppe først; ellers preparatnavnet som traff.
+  const preparatTreff = r => (q && !har(`${r.tittel} ${r.gruppe ?? ''}`)
+    ? (r.preparater ?? []).find(p => har(p.navn))?.navn : undefined);
+  const rad = r => medikamentrad(r, kontekst.visInfo, preparatTreff(r));
 
   function tegn() {
-    const q = o.søk.trim().toLocaleLowerCase('nb');
+    q = o.søk.trim().toLocaleLowerCase('nb');
     const treff = b.rader
-      .filter(r => !q || `${r.tittel} ${r.gruppe ?? ''}`.toLocaleLowerCase('nb').includes(q))
+      .filter(r => !q || har(`${r.tittel} ${r.gruppe ?? ''}`) || preparatTreff(r))
       .sort((x, y) => sortering.compare(x.tittel, y.tittel));
     let innhold = treff.map(rad);
     if (o.etter === 'gruppe') {
@@ -71,7 +78,7 @@ function ordnetTabell(b, kontekst) {
   }
 
   const søk = h('input', {
-    type: 'search', class: 'sok', value: o.søk, placeholder: 'Søk: navn eller gruppe',
+    type: 'search', class: 'sok', value: o.søk, placeholder: 'Søk: navn, preparat eller gruppe',
     'aria-label': 'Søk i medisiner', autocomplete: 'off', enterkeyhint: 'search',
     oninput: e => { o.endret(e.target.value, o.etter); tegn(); },
     onkeydown: e => { if (e.key === 'Enter') e.target.blur(); },

@@ -357,6 +357,11 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
   .rader { grid-template-columns: minmax(9em, 1.5fr) repeat(3, minmax(max-content, 1fr)); column-gap: 1rem; }
 }
 
+.rad .navn .treff-navn { display: block; font-size: 0.8em; opacity: 0.75; }
+.info .preparater p { margin: 0.2rem 0 0.4rem; }
+.info .andre-former { font-size: 0.9em; opacity: 0.8; }
+.info .andre-former span { font-weight: 600; }
+
 /* Medisiner-fanen: søk og rekkefølge */
 .ordning { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0.3rem; }
 .ordning .sok {
@@ -483,7 +488,7 @@ dialog.info h2 { flex: 1; margin: 0; font-size: 1.2rem; color: var(--farge); }
 dialog.info .tekst { padding: 1rem; line-height: 1.5; }
 dialog.info .mangler { color: var(--dempet); font-style: italic; }
 .grunnlag-verdi { margin-bottom: 0.8rem; font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.grunnlag { margin-bottom: 1rem; padding: 0.6rem 0.8rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.07); }
+.grunnlag, .info .preparater { margin-bottom: 1rem; padding: 0.6rem 0.8rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.07); }
 .grunnlag-tittel { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dempet); }
 .grunnlag ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
 .grunnlag li { margin: 0.15rem 0; }

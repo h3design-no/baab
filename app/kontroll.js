@@ -1,6 +1,7 @@
 // Kontrollsiden: viser alle data som tabeller, slik at en kollega kan gå
 // gjennom medikamenter, doser og grenser uten å lese kode.
 
+import { preparater } from '../data/preparater.js';
 import { medikamenter, fasteRader } from '../data/medikamenter.js';
 import * as tabeller from '../data/tabeller.js';
 import { faner } from '../data/faner.js';
@@ -105,6 +106,16 @@ document.getElementById('innhold').append(
   h('h2', {}, 'Medikamenter'),
   h('p', {}, 'Én rad per regime. Dose «/kg» ganges med vekten; maks gjelder hver ende av intervallet.'),
   tabell(['Nøkkel', 'Navn og styrke', 'Klasse', 'Gruppe', 'Dose', 'Maks', 'Annet', 'Info', 'Vises i'], medikamentrader()),
+
+  h('h2', {}, 'Preparatnavn'),
+  h('p', {}, 'Fra FEST (Direktoratet for medisinske produkter) via verktoy/preparater.mjs, og navn lagt inn for hånd med kilde. '
+    + 'Vises i dialogen og brukes ved søk; påvirker ingen dose.'),
+  tabell(['Nøkkel', 'ATC', 'Preparater (former)', 'Utelatt'], Object.entries(preparater).map(([id, d]) => [
+    h('code', {}, id),
+    [d.atc].flat().join(', '),
+    h('span', {}, d.preparater.map(p => `${p.navn} (${p.former.join(', ')})${p.utgått ? ' – utgått' : ''}${p.kilde ? ` – kilde: ${p.kilde}` : ''}`).join(' · ')),
+    (d.utelatt ?? []).join(', '),
+  ])),
 
   h('h2', {}, 'Faste rader'),
   tabell(['Nøkkel', 'Tittel', 'Tekst (dose · volum · per kg)'], Object.entries(fasteRader).map(([id, r]) => [

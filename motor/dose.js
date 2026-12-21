@@ -10,7 +10,7 @@ import { velg, båndTekst } from './grenser.js';
 // Felt som kan stå på medikamentet og overstyres i regimet eller i et bånd.
 export const FELT = [
   'navn', 'styrke', 'klasse', 'info', 'kilde', 'dose', 'maks', 'minAlderMnd',
-  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett', 'tittel',
+  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'form',
 ];
 
 // Slår sammen medikament → regime → alders-/vektbånd til ett sett felt.

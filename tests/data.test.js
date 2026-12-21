@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { medikamenter, fasteRader, grupper } from '../data/medikamenter.js';
+import { preparater } from '../data/preparater.js';
+import { FORMER } from '../motor/preparater.js';
 import * as tabeller from '../data/tabeller.js';
 import { faner } from '../data/faner.js';
 import { BEREGNINGER } from '../motor/beregninger.js';
@@ -125,6 +127,32 @@ test('medikamenter: hvert medikament har en kjent gruppe, og hver gruppe er i br
   }
   for (const g of grupper) assert.ok(Object.values(medikamenter).some(m => m.gruppe === g), `gruppen «${g}» er tom`);
   assert.equal(new Set(grupper).size, grupper.length, 'gruppenavn to ganger');
+});
+
+test('preparater: hvert medikament har ATC-kode og gyldige preparater, og alle former er kjente', () => {
+  assert.deepEqual(Object.keys(preparater).sort(), Object.keys(medikamenter).sort(), 'data/preparater.js og data/medikamenter.js har ulike nøkler');
+  for (const [id, d] of Object.entries(preparater)) {
+    for (const k of Object.keys(d)) assert.ok(['atc', 'utelatt', 'preparater'].includes(k), `${id}: ukjent felt «${k}»`);
+    for (const a of [d.atc].flat()) assert.match(a ?? '', /^[A-Z]\d\d[A-Z]{2}\d\d$/, `${id}: ugyldig ATC-kode «${a}»`);
+    const sett = new Set();
+    for (const p of d.preparater) {
+      for (const k of Object.keys(p)) assert.ok(['navn', 'former', 'kilde', 'utgått'].includes(k), `${id} ${p.navn}: ukjent felt «${k}»`);
+      assert.ok(p.utgått === undefined || (p.utgått === true && p.kilde), `${id} ${p.navn}: utgått: true krever kilde`);
+      assert.ok(p.navn?.trim(), `${id}: preparat uten navn`);
+      assert.ok(!sett.has(p.navn.toLowerCase()), `${id}: ${p.navn} står to ganger`);
+      sett.add(p.navn.toLowerCase());
+      assert.ok(p.former?.length, `${id} ${p.navn}: mangler former`);
+      for (const f of p.former) assert.ok(f in FORMER, `${id} ${p.navn}: ukjent form «${f}»`);
+      assert.ok(p.kilde === undefined || p.kilde.trim(), `${id} ${p.navn}: tom kilde`);
+      assert.ok(!(d.utelatt ?? []).some(u => u.toLowerCase() === p.navn.toLowerCase()), `${id} ${p.navn}: både utelatt og med`);
+    }
+  }
+  for (const [id, med] of Object.entries(medikamenter)) {
+    for (const [rn, r] of Object.entries(med.regimer)) {
+      const form = r.form ?? med.form;
+      assert.ok(form === undefined || form in FORMER, `${id}.${rn}: ukjent form «${form}»`);
+    }
+  }
 });
 
 test('faner: kjente blokktyper og bare tillatte tagger i punktlister', () => {

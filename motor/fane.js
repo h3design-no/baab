@@ -4,6 +4,8 @@
 import { medikamenter, fasteRader } from '../data/medikamenter.js';
 import { BEREGNINGER } from './beregninger.js';
 import { beregnDose, beregnFastRad } from './dose.js';
+import { preparater } from '../data/preparater.js';
+import { preparatlinjer } from './preparater.js';
 
 // Hva et radnavn i faner.js peker på. Kaster ved ukjent navn.
 export function slåOpp(navn) {
@@ -17,7 +19,16 @@ export function slåOpp(navn) {
 
 export function beregnRader(navn, pasient) {
   const o = slåOpp(navn);
-  if (o.slag === 'medikament') return [{ ...beregnDose(medikamenter[o.id], o.regime, pasient), gruppe: medikamenter[o.id].gruppe, kilde: navn }];
+  if (o.slag === 'medikament') {
+    const med = medikamenter[o.id];
+    const form = med.regimer[o.regime].form ?? med.form;
+    return [{
+      ...beregnDose(med, o.regime, pasient),
+      gruppe: med.gruppe,
+      preparater: preparatlinjer(preparater[o.id]?.preparater, form),
+      kilde: navn,
+    }];
+  }
   if (o.slag === 'fast') return [{ ...beregnFastRad(fasteRader[o.id], pasient), kilde: navn }];
   return BEREGNINGER[o.id].fn(pasient).map(r => ({ ...r, kilde: navn }));
 }

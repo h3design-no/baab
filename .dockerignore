@@ -7,6 +7,8 @@ README.md
 CLAUDE.md
 *.local.md
 ignore
+# Skript for vedlikehold (verktoy/preparater.mjs) kjøres med Node, ikke i appen.
+verktoy
 # Testene kjøres med Node, ikke i nettleseren, men kontroll.html leser avvikslista.
 tests
 !tests/avvik.js

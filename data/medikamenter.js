@@ -7,6 +7,7 @@
 //     styrke: '0,05 mg/ml',           ← vises i tittelen og brukes til volum
 //     klasse: 'opioid',               ← farge (se css/app.css)
 //     gruppe: 'Opioider',             ← gruppe i Medisiner-fanen (se grupper under)
+//   Preparatnavn (synonymer) står i data/preparater.js.
 //     info: '…',                      ← tekst i dialogen når navnet trykkes (enkel HTML: <br> <b> <i>)
 //     regimer: {
 //       standard: { dose: '1–3 μg/kg', maks: '200 μg' },
@@ -19,6 +20,8 @@
 //   styrke          '10 mg/ml'. Et regime kan ha egen styrke (f.eks. adrenalin til stans).
 //   navn, klasse, info   overstyrer medikamentets.
 //   tittel          vises i stedet for «navn styrke» (f.eks. kombinasjonspreparater).
+//   form            legemiddelformen som trekkes opp (standard 'injeksjon'; nasal bruker også
+//                   injeksjonsvæske). Preparater uten form i samme gruppe får merknad.
 //   minAlderMnd     under denne alderen vises «Nedre aldersgrense» i stedet for dose.
 //   volumDesimaler  0, 1 (standard) eller 2 desimaler i volumet. Barn ≤ 5 kg får én mer.
 //   dodvolum        '0,1 ml' legges til volumet (nasal administrasjon).
@@ -224,7 +227,7 @@ export const medikamenter = {
     regimer: {
       standard: { styrke: '0,015 mg/ml', dose: '1 μg/kg', maks: '75 μg', info: '' },
       perOs: {
-        navn: 'Klonidin (per os)', styrke: '0,02 mg/ml', dose: '3–5 μg/kg', maks: '200 μg',
+        navn: 'Klonidin (per os)', form: 'mikstur', styrke: '0,02 mg/ml', dose: '3–5 μg/kg', maks: '200 μg',
         info: 'Klonidin mikstur: gis 45 minutter preoperativt opptil 5 mikrog/kg ved uttalt angst, ADHD eller autisme',
       },
     },
@@ -306,6 +309,7 @@ export const medikamenter = {
     info: 'Ventoline® inhalasjonsvæske 5 mg/ml på forstøver drevet med oksygen. Blandes med 2 ml NaCl 9 mg/ml.<br>Ved ekspiratoriske pipelyder (nedre luftveier). Gjentas etter behov.',
     regimer: {
       forstover: {
+        form: 'inhalasjon',
         etterVekt: [
           { opptilKg: 25, dose: '2,5 mg', etikett: '≤ 25 kg' },
           { dose: '5 mg', etikett: '> 25 kg' },
