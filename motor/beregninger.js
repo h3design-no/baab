@@ -131,9 +131,16 @@ export function vaeske(p) {
 
 // ---------- Brannskade (Parkland første døgn) ----------
 
+// Uten oppgitt brannareal regnes ingenting ut: et tomt felt er ikke det samme
+// som 0 % (v1 viste «Ikke behov for spesiell væskebehandling»).
+export const OPPGI_BRANN = 'Oppgi brannskade i % (2.–3. grad) for å beregne';
+
 export function brann(p) {
   const k = T.parkland;
   const b = p.brannPst;
+  if (!p.brannOppgitt) {
+    return [{ tittel: '', verdi: OPPGI_BRANN, klasse: '', grunnlag: ['Brannskade er ikke oppgitt (feltet er tomt). Skriv 0 hvis det ikke er brannskade.'] }];
+  }
   const ingen = [{
     tittel: '', verdi: 'Ikke behov for spesiell væskebehandling', klasse: '',
     grunnlag: [`Parkland brukes fra ${k.minsteProsent} % brannskade, over ${k.grenseKg} kg fra ${k.minsteProsentOverGrense} %`],

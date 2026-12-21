@@ -159,6 +159,15 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'brann-ikke-oppgitt',
+    tittel: /^$/,
+    felt: ['dose'],
+    forvent: (v1, felt, p) => (p.brannOppgitt ? v1 : 'Oppgi brannskade i % (2.–3. grad) for å beregne'),
+    grunn: 'Med tomt brannfelt viste Brann-fanen «Ikke behov for spesiell væskebehandling», som om arealet var 0 %. '
+      + 'Nå står det «Oppgi brannskade i % (2.–3. grad) for å beregne». Oppgitt 0 % gir fortsatt «Ikke behov».',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
