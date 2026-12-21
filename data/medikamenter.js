@@ -246,7 +246,8 @@ export const medikamenter = {
   lidokain: {
     gruppe: 'Lokalanestetika',
     navn: 'Lidokain', styrke: '10 mg/ml', klasse: 'local', info: '',
-    regimer: { standard: { dose: '3–7 mg/kg' } },
+    // Maksdose, ikke anbefalt dose; voksentak 500 mg (hka). v1: 3–7 mg/kg uten tak.
+    regimer: { standard: { dose: '7,5 mg/kg', maks: '500 mg', bareMaks: true } },
   },
 
   metronidazol: {

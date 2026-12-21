@@ -29,12 +29,14 @@ function masseTilMmol(tekst, perKg = '') {
 
 // Nytt tak: v2 viser v1-tallene (dose i mg, volum i ml), men ingen over taket.
 // '1.05 - 1.4 g' med tak 1000 mg → '1 g'; '0.9 - 1.2 g' → '0.9 - 1 g'.
+const MG = { 'μg': 1e-3, mg: 1, g: 1e3, ml: 1 };
+// '0.9 - 1.2 g' → [900, 1200] (mg); '12 ml' → [12]
+function mengder(s) {
+  const m = s.match(/^([\d.]+)(?: - ([\d.]+))? (μg|mg|g|ml)$/);
+  return m ? [m[1], m[2]].filter(Boolean).map(x => Number(x) * MG[m[3]]) : null;
+}
+
 function medTak(v1, v2, felt, takMg, takMl) {
-  const MG = { 'μg': 1e-3, mg: 1, g: 1e3, ml: 1 };
-  const mengder = s => {
-    const m = s.match(/^([\d.]+)(?: - ([\d.]+))? (μg|mg|g|ml)$/);
-    return m ? [m[1], m[2]].filter(Boolean).map(x => Number(x) * MG[m[3]]) : null;
-  };
   const tak = felt === 'dose' ? takMg : takMl;
   const a = mengder(v1)?.map(x => Math.min(x, tak));
   const b = mengder(v2);
@@ -258,6 +260,22 @@ export const avvik = [
     godta: (v1, v2, felt) => (felt === 'formula' ? v2 === `maks ${v1}` : medTak(v1, v2, felt, 150, 60)),
     grunn: '2,5 mg/kg ble vist som en dose uten tak. Det er maksdosen (hka): raden viser «maks» foran dosen og '
       + '«maks 2,5 mg/kg», og har voksentaket 150 mg (60 ml), som nås ved 60 kg. Under 60 kg er tallene uendret.',
+    status: 'godkjent',
+  },
+  {
+    id: 'lidokain-maksdose',
+    tittel: /^Lidokain /,
+    felt: ['dose', 'dose_volume', 'formula'],
+    // Ny dosering: v2 = min(7,5 mg/kg × vekt, 500 mg) av 10 mg/ml, uavhengig av v1-tallene.
+    godta: (v1, v2, felt, p) => {
+      if (felt === 'formula') return v2 === 'maks 7.5 mg/kg';
+      const mg = Math.min(7.5 * p.vektKg, 500);
+      const [x, ...rest] = mengder(v2) ?? [];
+      const forventet = felt === 'dose' ? mg : mg / 10;
+      return rest.length === 0 && Math.abs(x - forventet) <= 0.05 * forventet + 0.005;
+    },
+    grunn: 'Lidokain viste 3–7 mg/kg som doseintervall uten tak. Nå er 7,5 mg/kg maksdosen (hka), vist med «maks», '
+      + 'med voksentaket 500 mg (50 ml), som nås ved 67 kg.',
     status: 'godkjent',
   },
   {
