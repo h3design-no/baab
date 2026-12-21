@@ -174,3 +174,25 @@ test('hver klasse har farge i css/app.css', { skip: !exists('css/app.css') }, ()
 function exists(sti) {
   try { readFileSync(new URL(`../${sti}`, import.meta.url)); return true; } catch { return false; }
 }
+
+// Feil som tidligere ville gitt en stille feildose (kvalitetskontroll K22, K24).
+test('validering: tvetydige eller tomme felt i et regime avvises', () => {
+  const p = { alderMnd: 1, vektKg: 5 };
+  const med = r => ({ navn: 'Test', styrke: '1 mg/ml', regimer: { standard: { dose: '1 mg/kg', ...r } } });
+  assert.doesNotThrow(() => beregnDose(med({ dodvolum: '0,1 ml', minAlderMnd: 6, maks: '5 mg' }), 'standard', p));
+  for (const r of [
+    { dodvolum: '0,1 ml/kg' }, { dodvolum: '0,1–0,9 ml' }, { dodvolum: '0,1 mg' }, { dodvolum: '' },
+    { minAlderMnd: '6 mnd' }, { minAlderMnd: 6.5 }, { minAlderMnd: -1 },
+    { maks: '' }, { maks: ' ' }, { styrke: '' }, { volumDesimaler: 3 },
+  ]) {
+    assert.throws(() => beregnDose(med(r), 'standard', p), undefined, JSON.stringify(r));
+  }
+});
+
+test('validering: to like grenser i en båndliste avvises, unntatt «under x» rett før «opptil x»', () => {
+  assert.ok(sjekkBånd([{ underKg: 30 }, { opptilKg: 30 }, {}]));
+  assert.throws(() => sjekkBånd([{ opptilKg: 30 }, { opptilKg: 30 }, {}]));
+  assert.throws(() => sjekkBånd([{ underKg: 30 }, { underKg: 30 }, {}]));
+  assert.throws(() => sjekkBånd([{ opptilKg: 30 }, { underKg: 30 }, {}]));
+  assert.throws(() => sjekkBånd([{ opptilÅr: 1 }, { opptilMnd: 12 }, {}]));
+});

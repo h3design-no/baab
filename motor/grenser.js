@@ -31,6 +31,7 @@ export function grenseAv(bånd) {
 export function sjekkBånd(liste) {
   if (!Array.isArray(liste) || liste.length === 0) throw new Error('Båndlisten er tom.');
   let forrige = -Infinity;
+  let forrigeNøkkel;
   let slag;
   liste.forEach((bånd, i) => {
     const nøkkel = grenseAv(bånd);
@@ -44,10 +45,13 @@ export function sjekkBånd(liste) {
     if (slag && s !== slag) throw new Error('Alders- og vektgrenser kan ikke blandes i samme liste.');
     slag = s;
     const verdi = nøkkel.endsWith('År') ? bånd[nøkkel] * 12 : bånd[nøkkel];
-    // Lik grense er bare lov når 'under' kommer før 'opptil' (< x, så ≤ x).
-    const stiger = verdi > forrige || (verdi === forrige && nøkkel.startsWith('opptil'));
+    // Lik grense er bare lov når 'under' kommer rett før 'opptil' (< x, så = x).
+    // To like 'opptil' (eller 'under') ville gjort det andre båndet umulig å nå.
+    const stiger = verdi > forrige
+      || (verdi === forrige && nøkkel.startsWith('opptil') && forrigeNøkkel.startsWith('under'));
     if (!stiger) throw new Error(`Grensene må stige nedover listen (bånd nr. ${i + 1}).`);
     forrige = verdi;
+    forrigeNøkkel = nøkkel;
   });
   return true;
 }

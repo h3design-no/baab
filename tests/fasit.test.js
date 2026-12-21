@@ -29,6 +29,15 @@ function norm(verdi, felt) {
 }
 
 const flyttallsstøy = s => /\d\.\d{6,}/.test(s);
+// v1-teksten har flyttallsstøy («738.0000000000001 ml»), v2 er avrundet: godtas bare
+// når v2 har samme tekst rundt tallene og hvert tall er v1-tallet avrundet.
+function avrundetAv(v1, v2) {
+  const tall = /\d+(?:\.\d+)?/g;
+  if (v1.replace(tall, '#') !== v2.replace(tall, '#')) return false;
+  const a = v1.match(tall) ?? [];
+  const b = v2.match(tall) ?? [];
+  return b.every((t, i) => Math.abs(Number(a[i]) - Number(t)) <= 0.5 * 10 ** -((t.split('.')[1] ?? '').length) + 1e-9);
+}
 const bruktAvvik = new Map();
 let støy = 0;
 let avrunding = 0;
@@ -88,10 +97,11 @@ function sammenlign(fane, v1alle, v2alle, hvor, desimalvekt, pasient) {
       const x = norm(a[felt], felt);
       const y = norm(b[felt], felt);
       if (x === y) continue;
-      if (flyttallsstøy(x) && !flyttallsstøy(y)) { støy++; continue; }
+      if (flyttallsstøy(x) && !flyttallsstøy(y) && avrundetAv(x, y)) { støy++; continue; }
       if (desimalvekt && næreTall(x, y)) { avrunding++; continue; }
+      const lik = z => z === y || (flyttallsstøy(z) && !flyttallsstøy(y) && avrundetAv(z, y));
       const av = avvik.find(av => av.felt.includes(felt) && (!av.tittel || av.tittel.test(String(a.title)))
-        && norm(av.forvent(String(a[felt] ?? ''), felt, pasient), felt) === y);
+        && lik(norm(av.forvent(String(a[felt] ?? ''), felt, pasient), felt)));
       if (av) { bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1); continue; }
       assert.fail(`${hvor} ${fane} rad ${i + 1} «${a.title}» felt ${felt}:\n  v1: ${JSON.stringify(a[felt])}\n  v2: ${JSON.stringify(b[felt])}`);
     }

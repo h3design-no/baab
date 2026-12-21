@@ -31,10 +31,36 @@ export function løsRegime(med, regimNavn, pasient) {
   return Object.defineProperty(felt, 'bånd', { value: bånd });   // ikke-tellbar: ikke et datafelt
 }
 
+// Felt som ellers ville blitt tolket stille feil, avvises (en skrivefeil i data/
+// skal stoppe testene, ikke gi en feildose):
+//   maks/styrke/dodvolum som tom tekst ville vært «ingen grense»/«ingen volum»,
+//   dodvolum '0,1 ml/kg' eller '0,1–0,9 ml' ville gitt første tall,
+//   minAlderMnd '6 mnd' ville aldri sperret (sammenligning med tekst).
+function sjekkFelt(r) {
+  for (const f of ['dose', 'maks', 'styrke', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'navn']) {
+    if (r[f] !== undefined && (typeof r[f] !== 'string' || !r[f].trim())) {
+      throw new Error(`${r.navn}: ${f} må være tekst og ikke tom (${JSON.stringify(r[f])}); fjern feltet i stedet.`);
+    }
+  }
+  if (r.dodvolum !== undefined) {
+    const dv = tolkMengde(r.dodvolum);
+    if (dv.type !== 'volum' || dv.perKg || dv.verdier.length !== 1) {
+      throw new Error(`${r.navn}: dødvolum «${r.dodvolum}» må være ett fast volum i ml, f.eks. '0,1 ml'.`);
+    }
+  }
+  if (r.minAlderMnd !== undefined && !(Number.isInteger(r.minAlderMnd) && r.minAlderMnd >= 0)) {
+    throw new Error(`${r.navn}: minAlderMnd må være et helt antall måneder (tall), ikke ${JSON.stringify(r.minAlderMnd)}.`);
+  }
+  if (r.volumDesimaler !== undefined && ![0, 1, 2].includes(r.volumDesimaler)) {
+    throw new Error(`${r.navn}: volumDesimaler må være 0, 1 eller 2.`);
+  }
+}
+
 // Beregner én medikamentrad. Returnerer både tekstene som vises og tallene
 // bak dem (doseGrunn i μg/μmol, volumMl), som testene kontrollerer mot hverandre.
 export function beregnDose(med, regimNavn, pasient) {
   const r = løsRegime(med, regimNavn, pasient);
+  sjekkFelt(r);
   const tittel = r.tittel ?? (r.styrke ? `${r.navn} ${r.styrke}` : r.navn);
   const klasse = r.klasse || 'default';
   const info = r.info || '';
@@ -49,7 +75,7 @@ export function beregnDose(med, regimNavn, pasient) {
   }
 
   const dose = tolkMengde(r.dose);
-  const maks = r.maks ? tolkMengde(r.maks) : null;
+  const maks = r.maks !== undefined ? tolkMengde(r.maks) : null;
   if (maks && (maks.type !== dose.type || maks.perKg || maks.verdier.length !== 1)) {
     throw new Error(`${r.navn}: maks «${r.maks}» passer ikke til dosen «${r.dose}».`);
   }
@@ -65,11 +91,11 @@ export function beregnDose(med, regimNavn, pasient) {
   // er skrevet, så fra μ-trinnet til ml), for identiske flyttall.
   let volumMl = null;
   let volumTekst = '';
-  if (r.styrke) {
+  if (r.styrke !== undefined) {
     const s = tolkStyrke(r.styrke);
     if (s.type !== dose.type) throw new Error(`${r.navn}: styrken «${r.styrke}» passer ikke til dosen «${r.dose}».`);
     volumMl = doseGrunn.map(v => v / s.verdi / 10 ** s.skift);
-    const dodvolumMl = r.dodvolum ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
+    const dodvolumMl = r.dodvolum !== undefined ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
     volumTekst = volum(volumMl, { volumDesimaler: r.volumDesimaler, dodvolumMl, vektKg: pasient.vektKg });
   }
 
