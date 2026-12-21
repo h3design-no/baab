@@ -12,6 +12,7 @@
 //   status: 'til godkjenning' til hka har godkjent endringen, deretter 'godkjent'
 //   fjernRad: true   v1-raden med tittel som matcher, vises ikke lenger i v2
 //   delRad: v1rad → [rader]   v1-raden vises som disse radene i v2 (i v1-form)
+//   nyRad: true      raden med tittel som matcher, i fanene i `faner`, fantes ikke i v1
 //
 // Generelt, ikke oppført per rad (se fasit.test.js):
 //   - Desimaltegn: v2 viser komma. Sammenligningen ser bort fra , og .
@@ -201,6 +202,17 @@ export const avvik = [
     grunn: 'Ved maksdosen rundes volumet ned, så det viste volumet ikke gir mer enn maks: ibuprofen 400 mg av 6 mg/ml '
       + 'er 66,67 ml, og 66,7 ml ville gitt 400,2 mg. v2 viser 66,6 ml. Ingen andre maksdoser gir et volum som '
       + 'rundes opp. Funn K4.',
+    status: 'godkjent',
+  },
+  {
+    id: 'autoinjektor-i-medisiner',
+    tittel: /^Adrenalin autoinjektor$/,
+    faner: ['medisiner'],
+    felt: [],
+    nyRad: true,
+    forvent: v1 => v1,
+    grunn: 'Adrenalin autoinjektor står også i Medisiner-fanen, så et søk på «EpiPen» eller «Jext» finner raden for '
+      + 'autoinjektor (150/300 μg) og ikke adrenalin 0,01 mg/ml. Raden er den samme som i Anafylaksi. Funn K7.',
     status: 'godkjent',
   },
   {

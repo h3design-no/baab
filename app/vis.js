@@ -32,11 +32,18 @@ function verdi(tekst) {
   return deler.flatMap((d, i) => [i ? ' ' : null, h('span', { class: 'hel' }, i < deler.length - 1 ? `${d} -` : d)]);
 }
 
-// treffNavn: preparatnavnet søket traff (vises under navnet).
-function medikamentrad(rad, visInfo, treffNavn) {
+// treff: preparatet søket traff (vises under navnet), fra motor/preparater.js.
+// Finnes det ikke i radens styrke eller form, står det i varselfarge.
+function treffTekst(p) {
+  if (p.annenStyrke) return h('small', { class: 'treff-navn advarsel' }, `${p.navn} – annen styrke: ${p.annenStyrke}`);
+  if (p.merknad) return h('small', { class: 'treff-navn advarsel' }, `${p.navn} – ${p.merknad}`);
+  return h('small', { class: 'treff-navn' }, p.navn);
+}
+
+function medikamentrad(rad, visInfo, treff) {
   return h('div', { class: `rad k-${rad.klasse || 'default'}` },
     h('button', { type: 'button', class: 'navn', onclick: () => visInfo(rad) }, h('span', {}, rad.tittel),
-      treffNavn ? h('small', { class: 'treff-navn' }, treffNavn) : null),
+      treff ? treffTekst(treff) : null),
     h('div', { class: 'dose' }, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null, verdi(rad.dose)),
     h('div', { class: 'volum' },
       rad.fortynn ? h('span', { class: 'fortynn', title: 'Under 0,1 ml: vanskelig å måle opp nøyaktig – vurder fortynning' }, 'fortynn') : null,
@@ -58,7 +65,7 @@ function ordnetTabell(b, kontekst) {
   const har = t => t.toLocaleLowerCase('nb').includes(q);
   // Treff i navn eller gruppe først; ellers preparatnavnet som traff.
   const preparatTreff = r => (q && !har(`${r.tittel} ${r.gruppe ?? ''}`)
-    ? (r.preparater ?? []).find(p => har(p.navn))?.navn : undefined);
+    ? (r.preparater ?? []).find(p => har(p.navn)) : undefined);
   const rad = r => medikamentrad(r, kontekst.visInfo, preparatTreff(r));
 
   function tegn() {

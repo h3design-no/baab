@@ -367,10 +367,14 @@ export const medikamenter = {
 // kolonner: [dose, volum, per-kg-kolonnen]
 // instruks: true   per-kg-kolonnen er en instruksjon («via kammer»), ikke dose per kg,
 //                  og vises også når kolonnen for dose per kg er skjult
+// gruppe           gruppe i Medisiner-fanen, som for medikamentene
+// preparaterFra    medikamentet (nøkkel) hvis ferdige enhetsdoser (μg/penn i
+//                  data/preparater.js) hører til raden, f.eks. EpiPen og Jext
 
 export const fasteRader = {
   adrenalinAutoinjektor: {
     tittel: 'Adrenalin autoinjektor', klasse: 'vaso',
+    gruppe: 'Vasoaktive og antiarytmika', preparaterFra: 'adrenalin',
     info: 'EpiPen®, Jext®, Emerade® brukes dersom tilgjengelig.<br>eHåndbok OUS: < 30 kg: 150 mikrog (0,15 mg), > 30 kg: 300 mikrog (0,3 mg). Voksne 300 eller 500 mikrog.<br>Plakat OUS: 150 mikrog fra 15 kg.<br>NBF: 0,15 mg til 7,5–25 kg, 0,3 mg > 25 kg, Emerade 0,5 mg kan brukes til ungdom > 60 kg. Under 7,5 kg: trekk opp 1 mg/ml i sprøyte.',
     etterVekt: [
       { underKg: 7.5, kolonner: ['Bruk sprøyte', '', '< 7,5 kg'] },

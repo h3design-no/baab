@@ -136,16 +136,22 @@ function visInfo(rad) {
   d.showModal();
 }
 
-// Preparatnavn: de som finnes i formen som brukes først, så de andre samlet
+// Preparatnavn: de som finnes i formen og styrken raden bruker først, så de
+// i annen styrke (varsel: volumet i raden gjelder ikke dem), så de andre samlet
 // etter merknaden («Finnes bare som tabletter: …»).
 function preparatListe(rad) {
   if (!rad.preparater?.length) return null;
-  const samme = rad.preparater.filter(p => !p.merknad);
+  const navn = p => (p.ogsåStyrker ? `${p.navn} (også ${p.ogsåStyrker})` : p.styrker ? `${p.navn} (${p.styrker})` : p.navn);
+  const samme = rad.preparater.filter(p => !p.merknad && !p.annenStyrke);
+  const annenStyrke = rad.preparater.filter(p => !p.merknad && p.annenStyrke);
   const andre = new Map();
   for (const p of rad.preparater) if (p.merknad) andre.set(p.merknad, [...(andre.get(p.merknad) ?? []), p]);
   return h('div', { class: 'preparater' },
     h('div', { class: 'grunnlag-tittel' }, 'Preparater'),
-    samme.length ? h('p', {}, samme.map(p => p.navn).join(', ')) : null,
+    samme.length ? h('p', {}, samme.map(navn).join(', ')) : null,
+    annenStyrke.length ? h('p', { class: 'annen-styrke' },
+      h('span', {}, `Annen styrke – volumet gjelder ${rad.styrke}: `),
+      annenStyrke.map(p => `${p.navn} (${p.annenStyrke})`).join(', ')) : null,
     [...andre].map(([merknad, liste]) => h('p', { class: 'andre-former' },
       h('span', {}, `${merknad[0].toUpperCase()}${merknad.slice(1)}: `), liste.map(p => p.navn).join(', '))));
 }

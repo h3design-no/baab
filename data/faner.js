@@ -166,7 +166,7 @@ export const faner = [
         type: 'tabell',
         ordnes: true,
         rader: [
-          'adrenalin', 'alfentanil', 'atropin', 'benpen', 'bupivakain', 'calciumglukonat', 'cefazolin',
+          'adrenalin', 'adrenalinAutoinjektor', 'alfentanil', 'atropin', 'benpen', 'bupivakain', 'calciumglukonat', 'cefazolin',
           'cefuroxim', 'cisatrakurium', 'deksametason', 'deksmedetomidin.nasal', 'diazepam', 'fentanyl',
           'fibrinogen', 'glykopyrron', 'hydrokortison', 'ibuprofen', 'ketamin', 'ketamin.nasal', 'klonidin',
           'klonidin.perOs', 'lidokain', 'metronidazol', 'midazolam', 'morfin', 'nacl', 'ondansetron',

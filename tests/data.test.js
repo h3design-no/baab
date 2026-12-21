@@ -73,9 +73,11 @@ test('medikamenter: hvert regime kan regnes ut for alle aldre og vekter', () => 
 
 test('faste rader: gyldige bånd, klasser og info', () => {
   for (const [id, rad] of Object.entries(fasteRader)) {
-    for (const k of Object.keys(rad)) assert.ok(['tittel', 'klasse', 'info', 'kolonner', 'etterAlder', 'etterVekt', 'instruks'].includes(k), `${id}: ukjent felt «${k}»`);
+    for (const k of Object.keys(rad)) assert.ok(['tittel', 'klasse', 'info', 'kolonner', 'etterAlder', 'etterVekt', 'instruks', 'gruppe', 'preparaterFra'].includes(k), `${id}: ukjent felt «${k}»`);
     assert.ok(KLASSER.includes(rad.klasse ?? 'default'), `${id}: ukjent klasse`);
     sjekkInfo(rad.info ?? '', id);
+    assert.ok(rad.gruppe === undefined || grupper.includes(rad.gruppe), `${id}: ukjent gruppe «${rad.gruppe}»`);
+    assert.ok(rad.preparaterFra === undefined || medikamenter[rad.preparaterFra], `${id}: preparaterFra «${rad.preparaterFra}» finnes ikke`);
     const bånd = rad.etterAlder ?? rad.etterVekt;
     if (bånd) {
       sjekkBånd(bånd);
@@ -136,7 +138,12 @@ test('preparater: hvert medikament har ATC-kode og gyldige preparater, og alle f
     for (const a of [d.atc].flat()) assert.match(a ?? '', /^[A-Z]\d\d[A-Z]{2}\d\d$/, `${id}: ugyldig ATC-kode «${a}»`);
     const sett = new Set();
     for (const p of d.preparater) {
-      for (const k of Object.keys(p)) assert.ok(['navn', 'former', 'kilde', 'utgått'].includes(k), `${id} ${p.navn}: ukjent felt «${k}»`);
+      for (const k of Object.keys(p)) assert.ok(['navn', 'former', 'styrker', 'kilde', 'utgått'].includes(k), `${id} ${p.navn}: ukjent felt «${k}»`);
+      for (const s of p.styrker ?? []) {
+        // per ml (sammenlignes med radens styrke), per penn (enhetsdose) eller kombinasjon («0,5/2,5 mg/ml»)
+        const gyldig = /^\d+(,\d+)? (μg|mg)\/penn$/.test(s) || /^[\d,]+\/[\d,]+ (μg|mg)\/ml$/.test(s) || (() => { try { return tolkStyrke(s); } catch { return false; } })();
+        assert.ok(gyldig, `${id} ${p.navn}: ugyldig styrke «${s}»`);
+      }
       assert.ok(p.utgått === undefined || (p.utgått === true && p.kilde), `${id} ${p.navn}: utgått: true krever kilde`);
       assert.ok(p.navn?.trim(), `${id}: preparat uten navn`);
       assert.ok(!sett.has(p.navn.toLowerCase()), `${id}: ${p.navn} står to ganger`);
@@ -195,4 +202,27 @@ test('validering: to like grenser i en båndliste avvises, unntatt «under x» r
   assert.throws(() => sjekkBånd([{ underKg: 30 }, { underKg: 30 }, {}]));
   assert.throws(() => sjekkBånd([{ opptilKg: 30 }, { underKg: 30 }, {}]));
   assert.throws(() => sjekkBånd([{ opptilÅr: 1 }, { opptilMnd: 12 }, {}]));
+});
+
+test('preparater: annen styrke enn raden merkes, enhetsdoser hører til autoinjektor', async () => {
+  const { preparatlinjer } = await import('../motor/preparater.js');
+  const { beregnRader } = await import('../motor/fane.js');
+  const [spinal, vanlig, kombi, tablett] = preparatlinjer([
+    { navn: 'Marcain Spinal', former: ['injeksjon'], styrker: ['5 mg/ml'] },
+    { navn: 'Marcain', former: ['injeksjon'], styrker: ['2,5 mg/ml', '5 mg/ml'] },
+    { navn: 'Kombi', former: ['injeksjon'], styrker: ['0,5/2,5 mg/ml'] },
+    { navn: 'Tablett', former: ['tabletter'] },
+  ], 'injeksjon', '2,5 mg/ml');
+  assert.equal(spinal.annenStyrke, '5 mg/ml');
+  assert.deepEqual([vanlig.annenStyrke, vanlig.ogsåStyrker], ['', '5 mg/ml']);
+  assert.deepEqual([kombi.annenStyrke, kombi.ogsåStyrker], ['', '']);
+  assert.equal(preparatlinjer([{ navn: 'X', former: ['injeksjon'], styrker: ['100 μg/ml'] }], 'injeksjon', '0,1 mg/ml')[0].annenStyrke, '', 'μg/ml og mg/ml sammenlignes');
+  assert.deepEqual([tablett.merknad, tablett.annenStyrke], ['finnes bare som tabletter', '']);
+
+  const p = { alderMnd: 60, vektKg: 20, brannPst: 0 };
+  const navn = n => beregnRader(n, p)[0].preparater.map(x => x.navn);
+  assert.ok(navn('adrenalinAutoinjektor').includes('EpiPen'));
+  for (const r of ['adrenalin', 'adrenalin.stans', 'adrenalin.anafylaksiIm']) assert.ok(!navn(r).includes('EpiPen'), r);
+  const nacl = beregnRader('nacl', p)[0].preparater.find(x => x.navn === 'Addex-Natriumklorid');
+  assert.equal(nacl.ogsåStyrker, '4 mmol/ml');
 });

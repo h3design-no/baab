@@ -109,11 +109,12 @@ document.getElementById('innhold').append(
 
   h('h2', {}, 'Preparatnavn'),
   h('p', {}, 'Fra FEST (Direktoratet for medisinske produkter) via verktoy/preparater.mjs, og navn lagt inn for hånd med kilde. '
-    + 'Vises i dialogen og brukes ved søk; påvirker ingen dose.'),
-  tabell(['Nøkkel', 'ATC', 'Preparater (former)', 'Utelatt'], Object.entries(preparater).map(([id, d]) => [
+    + 'Vises i dialogen og brukes ved søk; påvirker ingen dose. Et preparat som bare finnes i andre styrker enn raden '
+    + 'regner med, merkes «annen styrke»; ferdige enhetsdoser (μg/penn) vises på raden for autoinjektor.'),
+  tabell(['Nøkkel', 'ATC', 'Preparater (former; styrker til injeksjon)', 'Utelatt'], Object.entries(preparater).map(([id, d]) => [
     h('code', {}, id),
     [d.atc].flat().join(', '),
-    h('span', {}, d.preparater.map(p => `${p.navn} (${p.former.join(', ')})${p.utgått ? ' – utgått' : ''}${p.kilde ? ` – kilde: ${p.kilde}` : ''}`).join(' · ')),
+    h('span', {}, d.preparater.map(p => `${p.navn} (${p.former.join(', ')}${p.styrker ? `; ${p.styrker.join(', ')}` : ''})${p.utgått ? ' – utgått' : ''}${p.kilde ? ` – kilde: ${p.kilde}` : ''}`).join(' · ')),
     (d.utelatt ?? []).join(', '),
   ])),
 

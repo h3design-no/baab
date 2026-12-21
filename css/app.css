@@ -359,9 +359,12 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
 }
 
 .rad .navn .treff-navn { display: block; font-size: 0.8em; opacity: 0.75; }
+.rad .navn .treff-navn.advarsel { color: #8a3b00; font-weight: 600; opacity: 1; }
 .info .preparater p { margin: 0.2rem 0 0.4rem; }
 .info .andre-former { font-size: 0.9em; opacity: 0.8; }
 .info .andre-former span { font-weight: 600; }
+.info .annen-styrke { color: #ffb74d; }
+.info .annen-styrke span { font-weight: 600; }
 
 /* Medisiner-fanen: søk og rekkefølge */
 .ordning { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0.3rem; }

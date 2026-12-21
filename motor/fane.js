@@ -5,7 +5,7 @@ import { medikamenter, fasteRader } from '../data/medikamenter.js';
 import { BEREGNINGER } from './beregninger.js';
 import { beregnDose, beregnFastRad } from './dose.js';
 import { preparater } from '../data/preparater.js';
-import { preparatlinjer } from './preparater.js';
+import { preparatlinjer, erEnhetsdose } from './preparater.js';
 
 // Hva et radnavn i faner.js peker på. Kaster ved ukjent navn.
 export function slåOpp(navn) {
@@ -21,15 +21,24 @@ export function beregnRader(navn, pasient) {
   const o = slåOpp(navn);
   if (o.slag === 'medikament') {
     const med = medikamenter[o.id];
-    const form = med.regimer[o.regime].form ?? med.form;
+    const regime = med.regimer[o.regime];
+    // Ferdige enhetsdoser (autoinjektor) kan ikke trekkes opp: de vises på sin egen rad.
+    const liste = (preparater[o.id]?.preparater ?? []).filter(p => !erEnhetsdose(p));
+    const styrke = regime.styrke ?? med.styrke;
     return [{
       ...beregnDose(med, o.regime, pasient),
       gruppe: med.gruppe,
-      preparater: preparatlinjer(preparater[o.id]?.preparater, form),
+      styrke,
+      preparater: preparatlinjer(liste, regime.form ?? med.form, styrke),
       kilde: navn,
     }];
   }
-  if (o.slag === 'fast') return [{ ...beregnFastRad(fasteRader[o.id], pasient), kilde: navn }];
+  if (o.slag === 'fast') {
+    const rad = fasteRader[o.id];
+    // preparaterFra: enhetsdosene (μg/penn) til et medikament, f.eks. adrenalin → autoinjektor.
+    const liste = rad.preparaterFra ? (preparater[rad.preparaterFra]?.preparater ?? []).filter(erEnhetsdose) : [];
+    return [{ ...beregnFastRad(rad, pasient), gruppe: rad.gruppe, preparater: preparatlinjer(liste), kilde: navn }];
+  }
   return BEREGNINGER[o.id].fn(pasient).map(r => ({ ...r, kilde: navn }));
 }
 
