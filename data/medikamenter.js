@@ -6,6 +6,7 @@
 //     navn: 'Fentanyl',
 //     styrke: '0,05 mg/ml',           ← vises i tittelen og brukes til volum
 //     klasse: 'opioid',               ← farge (se css/app.css)
+//     gruppe: 'Opioider',             ← gruppe i Medisiner-fanen (se grupper under)
 //     info: '…',                      ← tekst i dialogen når navnet trykkes (enkel HTML: <br> <b> <i>)
 //     regimer: {
 //       standard: { dose: '1–3 μg/kg', maks: '200 μg' },
@@ -31,8 +32,28 @@
 // Alle verdier er overført uendret fra v1 (drugList.js i 6b23e49), der dosene
 // sto i μg/kg. Testene i tests/ kontrollerer at hver rad gir samme tall som v1.
 
+// Gruppene i Medisiner-fanen («Ordne etter gruppe»), i den rekkefølgen de vises.
+// Hvert medikament har feltet gruppe med ett av disse navnene (testet).
+export const grupper = [
+  'Hypnotika og sedativa',
+  'Opioider',
+  'Muskelrelaksantia',
+  'Reversering',
+  'Antikolinergika',
+  'Vasoaktive og antiarytmika',
+  'Paracetamol og NSAID',
+  'Lokalanestetika',
+  'Antiemetika',
+  'Kortikosteroider og antihistamin',
+  'Antibiotika',
+  'Blod og koagulasjon',
+  'Elektrolytter',
+  'Bronkodilatorer',
+];
+
 export const medikamenter = {
   adrenalin: {
+    gruppe: 'Vasoaktive og antiarytmika',
     navn: 'Adrenalin',
     klasse: 'vaso',
     regimer: {
@@ -50,11 +71,13 @@ export const medikamenter = {
   },
 
   alfentanil: {
+    gruppe: 'Opioider',
     navn: 'Alfentanil', styrke: '0,5 mg/ml', klasse: 'opioid', info: '',
     regimer: { standard: { dose: '5–30 μg/kg' } },
   },
 
   amiodaron: {
+    gruppe: 'Vasoaktive og antiarytmika',
     navn: 'Amiodaron', styrke: '50 mg/ml', info: 'Cordarone',
     regimer: {
       dose1: { dose: '5 mg/kg', maks: '300 mg' },
@@ -63,47 +86,56 @@ export const medikamenter = {
   },
 
   atropin: {
+    gruppe: 'Antikolinergika',
     navn: 'Atropin', styrke: '1 mg/ml', klasse: 'antimuscarinic', info: '',
     regimer: { standard: { dose: '10–20 μg/kg', maks: '1 mg' } },
   },
 
   benpen: {
+    gruppe: 'Antibiotika',
     navn: 'Benpen', styrke: '10 mg/ml', info: '',
     regimer: { standard: { dose: '25 mg/kg', maks: '1200 mg' } },
   },
 
   bupivakain: {
+    gruppe: 'Lokalanestetika',
     navn: 'Bupivakain', styrke: '2,5 mg/ml', klasse: 'local', info: 'Marcain',
     regimer: { standard: { dose: '2,5 mg/kg' } },
   },
 
   calciumglukonat: {
+    gruppe: 'Elektrolytter',
     // v1 viste denne dosen i μg/mg (enhetsfeil); volumet var riktig. Se tests/avvik.js.
     navn: 'Calciumglukonat', styrke: '0,225 mmol/ml', info: '', visEnhet: 'mmol',
     regimer: { standard: { dose: '0,1 mmol/kg', maks: '4,5 mmol' } },
   },
 
   cefazolin: {
+    gruppe: 'Antibiotika',
     navn: 'Cefazolin', styrke: '100 mg/ml', info: '',
     regimer: { standard: { dose: '30 mg/kg', maks: '2000 mg' } },
   },
 
   cefuroxim: {
+    gruppe: 'Antibiotika',
     navn: 'Cefuroxim', styrke: '100 mg/ml', info: '',
     regimer: { standard: { dose: '50 mg/kg', maks: '1500 mg' } },
   },
 
   cisatrakurium: {
+    gruppe: 'Muskelrelaksantia',
     navn: 'Cisatrakurium', styrke: '2 mg/ml', klasse: 'nmbd', info: 'Nimbex',
     regimer: { standard: { dose: '0,15 mg/kg', maks: '100 mg' } },
   },
 
   deksametason: {
+    gruppe: 'Kortikosteroider og antihistamin',
     navn: 'Deksametason', styrke: '4 mg/ml', info: 'Dexavit brukes til barn under skolealder',
     regimer: { standard: { dose: '0,1–0,4 mg/kg', maks: '12 mg', volumDesimaler: 1 } },
   },
 
   deksklorfeniramin: {
+    gruppe: 'Kortikosteroider og antihistamin',
     navn: 'Deksklorfeniramin', styrke: '5 mg/ml', visEnhet: 'mg', volumDesimaler: 2,
     info: 'Polaramin® 5 mg/ml, i.m. eller langsomt i.v. Gis når pasienten er stabilisert. Har kun effekt på hudreaksjon.<br>OUS: barn 1–5 mg, > 12 år 10 mg. Presis aldersdosering (NBF):<br>< 6 mnd: 0,25 mg/kg<br>6 mnd–6 år: 2,5 mg<br>6–12 år: 5 mg<br>> 12 år: 10 mg<br>Alternativt antihistamin p.o. etter vekt/alder.<br><br>Kilde: Norsk barnelegeforening',
     regimer: {
@@ -119,6 +151,7 @@ export const medikamenter = {
   },
 
   deksmedetomidin: {
+    gruppe: 'Hypnotika og sedativa',
     navn: 'Deksmedetomidin', styrke: '0,1 mg/ml',
     regimer: {
       nasal: {
@@ -129,38 +162,45 @@ export const medikamenter = {
   },
 
   diazepam: {
+    gruppe: 'Hypnotika og sedativa',
     navn: 'Diazepam', styrke: '5 mg/ml', klasse: 'benzo', info: '',
     regimer: { standard: { dose: '0,1 mg/kg' } },
   },
 
   fentanyl: {
+    gruppe: 'Opioider',
     navn: 'Fentanyl', styrke: '0,05 mg/ml', klasse: 'opioid',
     info: 'Her kommer det endel nyttig tekst om legemiddelet<br>Bivirkninger: respirasjondepresjon',
     regimer: { standard: { dose: '1–3 μg/kg', maks: '200 μg' } },
   },
 
   fibrinogen: {
+    gruppe: 'Blod og koagulasjon',
     navn: 'Fibrinogen', styrke: '20 mg/ml', info: 'Fibryga, Riastap',
     regimer: { standard: { dose: '35–70 mg/kg', maks: '5 g' } },
   },
 
   glykopyrron: {
+    gruppe: 'Antikolinergika',
     navn: 'Glykopyrron', styrke: '0,2 mg/ml', klasse: 'antimuscarinic', info: '',
     regimer: { standard: { dose: '5–10 μg/kg', maks: '400 μg' } },
   },
 
   hydrokortison: {
+    gruppe: 'Kortikosteroider og antihistamin',
     navn: 'Hydrokortison', styrke: '50 mg/ml',
     info: 'Solu-Cortef 100 mg oppløst i 2 ml = 50 mg/ml.<br>Anafylaksi: 10 mg/kg i.v./i.m., maks 200 mg (OUS). Gis langsomt i.v.<br>NBF-tabell: < 6 mnd 25 mg, 6 mnd–6 år 50 mg, 6–12 år 100 mg, > 12 år 200 mg.<br>Alternativt prednisolon 1–2 mg/kg p.o.',
     regimer: { standard: { dose: '10 mg/kg', maks: '200 mg' } },
   },
 
   ibuprofen: {
+    gruppe: 'Paracetamol og NSAID',
     navn: 'Ibuprofen', styrke: '6 mg/ml', info: '',
     regimer: { standard: { dose: '6–10 mg/kg', maks: '400 mg', minAlderMnd: 6 } },
   },
 
   ketamin: {
+    gruppe: 'Hypnotika og sedativa',
     navn: 'Ketamin', klasse: 'sedative',
     regimer: {
       standard: { styrke: '10 mg/ml', dose: '1–3 mg/kg', info: '' },
@@ -172,11 +212,13 @@ export const medikamenter = {
   },
 
   ketorolak: {
+    gruppe: 'Paracetamol og NSAID',
     navn: 'Ketorolak', styrke: '30 mg/ml', info: 'Toradol',
     regimer: { standard: { dose: '0,5–0,6 mg/kg', maks: '30 mg', minAlderMnd: 12 } },
   },
 
   klonidin: {
+    gruppe: 'Hypnotika og sedativa',
     navn: 'Klonidin',
     regimer: {
       standard: { styrke: '0,015 mg/ml', dose: '1 μg/kg', maks: '75 μg', info: '' },
@@ -188,63 +230,75 @@ export const medikamenter = {
   },
 
   lidokain: {
+    gruppe: 'Lokalanestetika',
     navn: 'Lidokain', styrke: '10 mg/ml', klasse: 'local', info: '',
     regimer: { standard: { dose: '3–7 mg/kg' } },
   },
 
   metronidazol: {
+    gruppe: 'Antibiotika',
     navn: 'Metronidazol', styrke: '5 mg/ml', info: 'Flagyl',
     regimer: { standard: { dose: '20 mg/kg', maks: '1500 mg' } },
   },
 
   midazolam: {
+    gruppe: 'Hypnotika og sedativa',
     navn: 'Midazolam', styrke: '1 mg/ml', klasse: 'benzo', info: '',
     regimer: { standard: { dose: '0,05–0,1 mg/kg' } },
   },
 
   morfin: {
+    gruppe: 'Opioider',
     navn: 'Morfin', styrke: '10 mg/ml', klasse: 'opioid', info: '',
     regimer: { standard: { dose: '0,05–0,1 mg/kg', maks: '5 mg' } },
   },
 
   nacl: {
+    gruppe: 'Elektrolytter',
     // v1 viste dosen som volum («2 ml/kg»); med 1 mmol/ml er det 2 mmol/kg. Se tests/avvik.js.
     navn: 'NaCl', styrke: '1 mmol/ml', info: '', visEnhet: 'mmol',
     regimer: { standard: { dose: '2 mmol/kg' } },
   },
 
   ondansetron: {
+    gruppe: 'Antiemetika',
     navn: 'Ondansetron', styrke: '2 mg/ml', info: '',
     regimer: { standard: { dose: '0,1 mg/kg', maks: '4 mg' } },
   },
 
   paracetamol: {
+    gruppe: 'Paracetamol og NSAID',
     navn: 'Paracetamol', styrke: '10 mg/ml', info: '',
     regimer: { standard: { dose: '15–20 mg/kg' } },
   },
 
   parekoksib: {
+    gruppe: 'Paracetamol og NSAID',
     navn: 'Parekoksib', styrke: '10 mg/ml', info: 'Dynastat',
     regimer: { standard: { dose: '1 mg/kg', maks: '40 mg', minAlderMnd: 12 } },
   },
 
   propofol: {
+    gruppe: 'Hypnotika og sedativa',
     navn: 'Propofol', styrke: '10 mg/ml', klasse: 'sedative', info: '',
     regimer: { standard: { dose: '3–5 mg/kg', volumDesimaler: 0 } },
   },
 
   robinulNeostigmin: {
+    gruppe: 'Reversering',
     // Navnet er overført uendret fra v1 og blir «Robinul/Neostigmin 0,5 / 2,5 mg/ml».
     navn: 'Robinul/Neostigmin 0,5 /', styrke: '2,5 mg/ml', klasse: 'antinmbd', info: 'Copneg',
     regimer: { standard: { dose: '0,05 mg/kg', maks: '5 mg' } },
   },
 
   rokuronium: {
+    gruppe: 'Muskelrelaksantia',
     navn: 'Rokuronium', styrke: '10 mg/ml', klasse: 'nmbd', info: '',
     regimer: { standard: { dose: '0,6–1,2 mg/kg', maks: '100 mg' } },
   },
 
   salbutamol: {
+    gruppe: 'Bronkodilatorer',
     navn: 'Salbutamol forstøver', styrke: '5 mg/ml', visEnhet: 'mg',
     info: 'Ventoline® inhalasjonsvæske 5 mg/ml på forstøver drevet med oksygen. Blandes med 2 ml NaCl 9 mg/ml.<br>Ved ekspiratoriske pipelyder (nedre luftveier). Gjentas etter behov.',
     regimer: {
@@ -258,6 +312,7 @@ export const medikamenter = {
   },
 
   sufentanil: {
+    gruppe: 'Opioider',
     navn: 'Sufentanil', styrke: '0,05 mg/ml', klasse: 'opioid',
     regimer: {
       nasal: {
@@ -268,26 +323,31 @@ export const medikamenter = {
   },
 
   sugammadex: {
+    gruppe: 'Reversering',
     navn: 'Sugammadex', styrke: '100 mg/ml', klasse: 'antinmbd', info: '',
     regimer: { standard: { dose: '4–16 mg/kg', maks: '1200 mg' } },
   },
 
   suksametonium: {
+    gruppe: 'Muskelrelaksantia',
     navn: 'Suksametonium', styrke: '10 mg/ml', klasse: 'nmbd', info: 'Curacit',
     regimer: { standard: { dose: '1–2 mg/kg', maks: '100 mg' } },
   },
 
   tiopental: {
+    gruppe: 'Hypnotika og sedativa',
     navn: 'Tiopental', styrke: '25 mg/ml', klasse: 'sedative', info: '',
     regimer: { standard: { dose: '5–8 mg/kg' } },
   },
 
   traneksamsyre: {
+    gruppe: 'Blod og koagulasjon',
     navn: 'Traneksamsyre', styrke: '100 mg/ml', info: 'Cyklokapron, Pilexam',
     regimer: { standard: { dose: '15 mg/kg', maks: '1500 mg' } },
   },
 
   vekuronium: {
+    gruppe: 'Muskelrelaksantia',
     navn: 'Vekuronium', styrke: '2 mg/ml', klasse: 'nmbd', info: '',
     regimer: { standard: { dose: '0,1 mg/kg', maks: '100 mg' } },
   },

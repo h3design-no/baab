@@ -8,6 +8,7 @@
 //   felt: title | dose | dose_volume | formula | class | dialogText
 //   status: 'til godkjenning' til hka har godkjent endringen, deretter 'godkjent'
 //   fjernRad: true   v1-raden med tittel som matcher, vises ikke lenger i v2
+//   delRad: v1rad → [rader]   v1-raden vises som disse radene i v2 (i v1-form)
 //
 // Generelt, ikke oppført per rad (se fasit.test.js):
 //   - Desimaltegn: v2 viser komma. Sammenligningen ser bort fra , og .
@@ -81,6 +82,24 @@ export const avvik = [
     forvent: v1 => (/^(test|test<h3>test<\/h3>|Adrenalin dialog text)$/.test(v1) ? '' : v1),
     grunn: 'Plassholdertekster («test», «Adrenalin dialog text») er fjernet. Dialogen viser at '
       + 'informasjon mangler, og kontroll.html lister medikamentene som mangler tekst.',
+    status: 'til godkjenning',
+  },
+  {
+    id: 'blod-som-figurer',
+    tittel: /^(Blodprodukter|Blod: MTP)$/,
+    felt: [],
+    forvent: v1 => v1,
+    // «SAG: 150 ml» → figuren SAG med verdien «150 ml»; «5 SAG» → «5 enheter».
+    delRad: v1 => ['dose', 'dose_volume', 'formula'].map(felt => {
+      const del = String(v1[felt]).match(/^(SAG|Plasma|TBC): (.+)$/);
+      if (del) return { title: del[1], dose: del[2], class: 'default' };
+      const [, n, produkt] = String(v1[felt]).match(/^(\d+) (SAG|Plasma|TBC)$/);
+      return { title: produkt, dose: `${n} ${n === '1' ? 'enhet' : 'enheter'}`, class: 'default' };
+    }),
+    grunn: 'Blodprodukter og MTP var medikamentrader med SAG, Plasma og TBC i kolonnene for dose, volum '
+      + 'og per kg. Nå er de en egen boks med tre verdier (SAG, Plasma, TBC), og MTP står over '
+      + 'medikamenttabellen i Akutt i stedet for først i den. Over grensen står «5 enheter» for «5 SAG». '
+      + 'Tallene er uendret.',
     status: 'til godkjenning',
   },
   {

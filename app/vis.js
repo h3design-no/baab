@@ -40,7 +40,61 @@ function medikamentrad(rad, visInfo) {
     h('div', { class: 'perkg' }, verdi(rad.perKg)));
 }
 
-// Én blokk. kontekst: { visInfo, visGrunnlag, sloyfeLenke }
+// Medikamenttabell med søk og valg av rekkefølge (Medisiner-fanen).
+// kontekst.ordning: { søk, etter: 'navn' | 'gruppe', grupper, endret(søk, etter) }
+// Bare tabellen tegnes på nytt ved søk, så søkefeltet beholder fokus.
+const sortering = new Intl.Collator('nb');
+
+function ordnetTabell(b, kontekst) {
+  const o = kontekst.ordning;
+  const rader = h('div', { class: 'rader' });
+  const teller = h('span', { class: 'treff', 'aria-live': 'polite' });
+  const rad = r => medikamentrad(r, kontekst.visInfo);
+
+  function tegn() {
+    const q = o.søk.trim().toLocaleLowerCase('nb');
+    const treff = b.rader
+      .filter(r => !q || `${r.tittel} ${r.gruppe ?? ''}`.toLocaleLowerCase('nb').includes(q))
+      .sort((x, y) => sortering.compare(x.tittel, y.tittel));
+    let innhold = treff.map(rad);
+    if (o.etter === 'gruppe') {
+      // En rad uten kjent gruppe havner under «Annet», så den aldri forsvinner.
+      const navn = [...o.grupper, 'Annet'];
+      const gruppe = r => (o.grupper.includes(r.gruppe) ? r.gruppe : 'Annet');
+      innhold = navn.flatMap(g => {
+        const i = treff.filter(r => gruppe(r) === g);
+        return i.length ? [h('div', { class: 'gruppe' }, g), ...i.map(rad)] : [];
+      });
+    }
+    rader.replaceChildren(...(innhold.length ? innhold : [h('div', { class: 'ingen-treff' }, 'Ingen treff')]));
+    teller.textContent = q ? `${treff.length} av ${b.rader.length}` : '';
+  }
+
+  const søk = h('input', {
+    type: 'search', class: 'sok', value: o.søk, placeholder: 'Søk: navn eller gruppe',
+    'aria-label': 'Søk i medisiner', autocomplete: 'off', enterkeyhint: 'search',
+    oninput: e => { o.endret(e.target.value, o.etter); tegn(); },
+    onkeydown: e => { if (e.key === 'Enter') e.target.blur(); },
+  });
+  const knapp = (etter, tekst) => h('button', {
+    type: 'button', 'aria-pressed': String(o.etter === etter),
+    onclick: e => {
+      o.endret(o.søk, etter);
+      for (const k of e.currentTarget.parentElement.children) k.setAttribute('aria-pressed', String(k === e.currentTarget));
+      tegn();
+    },
+  }, tekst);
+
+  tegn();
+  return h('div', { class: 'tabell ordnet' },
+    h('div', { class: 'ordning' },
+      søk,
+      h('div', { class: 'ordne', role: 'group', 'aria-label': 'Rekkefølge' }, knapp('navn', 'A–Å'), knapp('gruppe', 'Gruppe')),
+      teller),
+    rader);
+}
+
+// Én blokk. kontekst: { visInfo, visGrunnlag, sloyfeLenke, ordning }
 export function blokk(b, kontekst) {
   switch (b.type) {
     case 'tall':
@@ -50,8 +104,10 @@ export function blokk(b, kontekst) {
       const rutenett = b.rader.length >= 6
         ? ` rutenett kol-${Math.ceil(n / 2) + (b.sisteForSeg ? 1 : 0)}${b.sisteForSeg ? ' siste-for-seg' : ''}` : '';
       return h('div', { class: `tall${b.stor ? ' stor' : ''}${rutenett}` },
+        b.tittel ? h('div', { class: 'tall-tittel' }, b.tittel) : null,
         b.rader.map(r => figur(r, kontekst.visGrunnlag)));
     case 'tabell':
+      if (b.ordnes) return ordnetTabell(b, kontekst);
       return h('div', { class: 'tabell' },
         b.overskrift ? h('div', { class: 'undertittel' }, b.overskrift) : null,
         h('div', { class: 'rader' }, b.rader.map(r => medikamentrad(r, kontekst.visInfo))));

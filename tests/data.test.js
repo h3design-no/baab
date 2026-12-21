@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { medikamenter, fasteRader } from '../data/medikamenter.js';
+import { medikamenter, fasteRader, grupper } from '../data/medikamenter.js';
 import * as tabeller from '../data/tabeller.js';
 import { faner } from '../data/faner.js';
 import { BEREGNINGER } from '../motor/beregninger.js';
@@ -27,7 +27,7 @@ function sjekkInfo(tekst, hvor) {
 
 test('medikamenter: bare kjente felt, gyldige enheter og klasser', () => {
   for (const [id, med] of Object.entries(medikamenter)) {
-    for (const k of Object.keys(med)) assert.ok([...FELT, 'regimer'].includes(k), `${id}: ukjent felt «${k}»`);
+    for (const k of Object.keys(med)) assert.ok([...FELT, 'regimer', 'gruppe'].includes(k), `${id}: ukjent felt «${k}»`);
     assert.ok(med.regimer && Object.keys(med.regimer).length, `${id}: mangler regimer`);
     for (const [rn, r] of Object.entries(med.regimer)) {
       const hvor = `${id}.${rn}`;
@@ -117,6 +117,14 @@ test('faner: hver rad finnes og hører til riktig blokktype; ingen navn i flere 
   for (const [id, med] of Object.entries(medikamenter)) {
     for (const rn of Object.keys(med.regimer)) assert.ok(brukt.has(`${id}.${rn}`), `${id}.${rn} vises ikke i noen fane`);
   }
+});
+
+test('medikamenter: hvert medikament har en kjent gruppe, og hver gruppe er i bruk', () => {
+  for (const [id, med] of Object.entries(medikamenter)) {
+    assert.ok(grupper.includes(med.gruppe), `${id}: ukjent eller manglende gruppe «${med.gruppe}»`);
+  }
+  for (const g of grupper) assert.ok(Object.values(medikamenter).some(m => m.gruppe === g), `gruppen «${g}» er tom`);
+  assert.equal(new Set(grupper).size, grupper.length, 'gruppenavn to ganger');
 });
 
 test('faner: kjente blokktyper og bare tillatte tagger i punktlister', () => {

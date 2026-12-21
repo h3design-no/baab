@@ -1,10 +1,13 @@
 // FANER: hva hver fane viser, og i hvilken rekkefølge.
 //
 // En fane er en liste med blokker. Blokktyper:
-//   { type: 'tall', rader: [...] }                  figurer (normalverdier o.l.); stor: true gir større tall
+//   { type: 'tall', tittel?, rader: [...] }          figurer (normalverdier o.l.); stor: true gir større tall
+//                                                   tittel står over figurene, inne i boksen
 //                                                   sisteForSeg: true gir den siste figuren en egen
 //                                                   kolonne til høyre når figurene står i to linjer
 //   { type: 'tabell', overskrift?, rader: [...] }    medikamenttabell
+//                                                   ordnes: true gir søkefelt og valg mellom
+//                                                   A–Å og gruppe (data/medikamenter.js: grupper)
 //   { type: 'overskrift', tekst }
 //   { type: 'utvikling', tekst? }                    gult «under utvikling»-banner
 //   { type: 'sloyfe' }                               knapp til sløyfeguiden
@@ -41,9 +44,10 @@ export const faner = [
           'sugammadex', 'fentanyl', 'alfentanil', 'sufentanil.nasal', 'paracetamol', 'ibuprofen',
           'parekoksib', 'ketorolak', 'diazepam', 'midazolam', 'glykopyrron', 'atropin', 'adrenalin',
           'klonidin', 'klonidin.perOs', 'deksametason', 'ondansetron', 'cefuroxim', 'metronidazol',
-          'cefazolin', 'benpen', 'lidokain', 'bupivakain', 'blodprodukter',
+          'cefazolin', 'benpen', 'lidokain', 'bupivakain',
         ],
       },
+      { type: 'tall', tittel: 'Blodprodukter', rader: ['blodprodukter'] },
       { type: 'tall', rader: ['vaeske'] },
       { type: 'tall', rader: ['diurese'] },
     ],
@@ -54,10 +58,11 @@ export const faner = [
     navn: 'Akutt',
     blokker: [
       { type: 'tall', rader: vitalia },
+      { type: 'tall', tittel: 'Massiv transfusjon (MTP)', rader: ['mtp'] },
       {
         type: 'tabell',
         rader: [
-          'mtp', 'fibrinogen', 'traneksamsyre', 'propofol', 'ketamin', 'suksametonium', 'rokuronium',
+          'fibrinogen', 'traneksamsyre', 'propofol', 'ketamin', 'suksametonium', 'rokuronium',
           'fentanyl', 'alfentanil', 'diazepam', 'midazolam', 'glykopyrron', 'atropin', 'adrenalin',
           'ondansetron', 'nacl',
         ],
@@ -161,6 +166,7 @@ export const faner = [
     blokker: [
       {
         type: 'tabell',
+        ordnes: true,
         rader: [
           'adrenalin', 'alfentanil', 'atropin', 'benpen', 'bupivakain', 'calciumglukonat', 'cefazolin',
           'cefuroxim', 'cisatrakurium', 'deksametason', 'deksmedetomidin.nasal', 'diazepam', 'fentanyl',

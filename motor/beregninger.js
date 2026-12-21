@@ -188,29 +188,40 @@ export function diurese(p) {
 
 // ---------- Blod ----------
 
+// Tre figurer, én per produkt. Visningen er den samme for Blodprodukter og MTP.
+const BLODNAVN = { SAG: 'Erytrocyttkonsentrat (SAG)', Plasma: 'Plasma', TBC: 'Trombocyttkonsentrat (TBC)' };
+const blodfigur = (tittel, verdi, grunnlag) => ({ tittel, navn: BLODNAVN[tittel], verdi, klasse: 'default', grunnlag });
+const enheter = n => `${n} ${n === 1 ? 'enhet' : 'enheter'}`;
+
 export function blodprodukter(p) {
   const b = T.blodprodukter;
   const ml = rund(p.vektKg * b.mlPerKg);
-  return [{
-    tittel: 'Blodprodukter', klasse: 'default', info: '',
-    grunnlag: [`${b.mlPerKg} ml/kg × ${kg(p)}`, `SAG maks ${b.maksSagMl} ml, plasma maks ${b.maksPlasmaMl} ml`],
-    dose: `SAG: ${tall(Math.min(ml, b.maksSagMl))} ml`,
-    volum: `Plasma: ${tall(Math.min(ml, b.maksPlasmaMl))} ml`,
-    perKg: `TBC: ${tall(ml)} ml`,
-  }];
+  const utregning = `${b.mlPerKg} ml/kg × ${kg(p)} = ${tall(ml)} ml`;
+  return [
+    blodfigur('SAG', `${tall(Math.min(ml, b.maksSagMl))} ml`, [utregning, `Høyst ${b.maksSagMl} ml`]),
+    blodfigur('Plasma', `${tall(Math.min(ml, b.maksPlasmaMl))} ml`, [utregning, `Høyst ${b.maksPlasmaMl} ml`]),
+    blodfigur('TBC', `${tall(ml)} ml`, [utregning]),
+  ];
 }
 
+// Massiv transfusjonsprotokoll: ml per enhet til og med grensen, hele enheter over.
 export function mtp(p) {
   const m = T.mtp;
   const ml = tall(rund(p.vektKg * m.mlPerKg));
-  const hele = p.vektKg > m.grenseKg;
-  return [{
-    tittel: 'Blod: MTP', klasse: 'default', info: '',
-    grunnlag: hele ? [`Over ${m.grenseKg} kg: hele enheter`] : [`${m.mlPerKg} ml/kg × ${kg(p)} per enhet`, `Til og med ${m.grenseKg} kg`],
-    dose: hele ? `${m.sagEnheter} SAG` : `SAG: ${ml} ml x 4`,
-    volum: hele ? `${m.plasmaEnheter} Plasma` : `Plasma: ${ml} ml x 4`,
-    perKg: hele ? `${m.tbcEnheter} TBC` : `TBC: ${ml} ml x 1`,
-  }];
+  if (p.vektKg > m.grenseKg) {
+    const g = [`Over ${m.grenseKg} kg: hele enheter`];
+    return [
+      blodfigur('SAG', enheter(m.sagEnheter), g),
+      blodfigur('Plasma', enheter(m.plasmaEnheter), g),
+      blodfigur('TBC', enheter(m.tbcEnheter), g),
+    ];
+  }
+  const g = antall => [`${m.mlPerKg} ml/kg × ${kg(p)} = ${ml} ml per enhet`, enheter(antall), `Til og med ${m.grenseKg} kg`];
+  return [
+    blodfigur('SAG', `${ml} ml x 4`, g(4)),
+    blodfigur('Plasma', `${ml} ml x 4`, g(4)),
+    blodfigur('TBC', `${ml} ml x 1`, g(1)),
+  ];
 }
 
 // ---------- Anafylaksi ----------
@@ -256,7 +267,7 @@ export const BEREGNINGER = {
   brann: { type: 'tall', fn: brann },
   diurese: { type: 'tall', fn: diurese },
   hypotensjon: { type: 'tall', fn: hypotensjon },
-  blodprodukter: { type: 'tabell', fn: blodprodukter },
-  mtp: { type: 'tabell', fn: mtp },
+  blodprodukter: { type: 'tall', fn: blodprodukter },
+  mtp: { type: 'tall', fn: mtp },
   anafylaksiVaeske: { type: 'tabell', fn: anafylaksiVaeske },
 };

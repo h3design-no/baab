@@ -65,6 +65,7 @@ function medikamentrader() {
         h('code', {}, `${id}.${rn}`),
         `${f.navn}${f.styrke ? ` ${f.styrke}` : ''}`,
         f.klasse ?? 'default',
+        med.gruppe ?? h('span', { class: 'mangler' }, 'mangler'),
         dose,
         f.maks ?? '',
         annet(f),
@@ -103,7 +104,7 @@ document.getElementById('innhold').append(
 
   h('h2', {}, 'Medikamenter'),
   h('p', {}, 'Én rad per regime. Dose «/kg» ganges med vekten; maks gjelder hver ende av intervallet.'),
-  tabell(['Nøkkel', 'Navn og styrke', 'Klasse', 'Dose', 'Maks', 'Annet', 'Info', 'Vises i'], medikamentrader()),
+  tabell(['Nøkkel', 'Navn og styrke', 'Klasse', 'Gruppe', 'Dose', 'Maks', 'Annet', 'Info', 'Vises i'], medikamentrader()),
 
   h('h2', {}, 'Faste rader'),
   tabell(['Nøkkel', 'Tittel', 'Tekst (dose · volum · per kg)'], Object.entries(fasteRader).map(([id, r]) => [

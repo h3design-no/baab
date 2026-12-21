@@ -59,7 +59,13 @@ function forventetTittel(a) {
 // i v1; medikamentradene skal stå i samme rekkefølge. Radene sorteres derfor på
 // (forventet) tittel før de sammenlignes felt for felt, og rekkefølgen av
 // medikamentradene sjekkes for seg.
-function ordne(fane, v1rader, v2rader, hvor) {
+function ordne(fane, v1før, v2rader, hvor) {
+  const v1rader = v1før.flatMap(a => {
+    const av = avvik.find(av => av.delRad && av.tittel.test(String(a.title)));
+    if (!av) return [a];
+    bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1);
+    return av.delRad(a);
+  });
   const fjernet = v1rader.filter(a => avvik.some(av => av.fjernRad && av.tittel.test(String(a.title))));
   for (const a of fjernet) {
     const av = avvik.find(av => av.fjernRad && av.tittel.test(String(a.title)));

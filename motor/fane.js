@@ -17,7 +17,7 @@ export function slåOpp(navn) {
 
 export function beregnRader(navn, pasient) {
   const o = slåOpp(navn);
-  if (o.slag === 'medikament') return [{ ...beregnDose(medikamenter[o.id], o.regime, pasient), kilde: navn }];
+  if (o.slag === 'medikament') return [{ ...beregnDose(medikamenter[o.id], o.regime, pasient), gruppe: medikamenter[o.id].gruppe, kilde: navn }];
   if (o.slag === 'fast') return [{ ...beregnFastRad(fasteRader[o.id], pasient), kilde: navn }];
   return BEREGNINGER[o.id].fn(pasient).map(r => ({ ...r, kilde: navn }));
 }

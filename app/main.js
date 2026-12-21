@@ -10,6 +10,7 @@
 //   - Ugyldig input viser en feilmelding i stedet for verdier.
 
 import { faner } from '../data/faner.js';
+import { grupper } from '../data/medikamenter.js';
 import { aldere, standardAlderMnd } from '../data/tabeller.js';
 import { lagPasient } from '../motor/pasient.js';
 import { beregnFane } from '../motor/fane.js';
@@ -24,7 +25,23 @@ const tilstand = {
   bekreftet: false,
   åpen: true,
   forrigeLinje: '',
+  søk: '',   // Medisiner-fanen; huskes ikke mellom besøk
 };
+
+// Rekkefølgen i Medisiner-fanen (A–Å eller gruppe) huskes.
+const ORDNING = 'baab-medisiner-ordning';
+let ordneEtter = 'navn';
+try { if (localStorage.getItem(ORDNING) === 'gruppe') ordneEtter = 'gruppe'; } catch { /* privat modus */ }
+function ordning() {
+  return {
+    søk: tilstand.søk, etter: ordneEtter, grupper,
+    endret(søk, etter) {
+      this.søk = tilstand.søk = søk;
+      this.etter = ordneEtter = etter;
+      try { localStorage.setItem(ORDNING, etter); } catch { /* privat modus */ }
+    },
+  };
+}
 
 const tall = n => String(n).replace('.', ',');
 
@@ -152,7 +169,7 @@ function oppdater() {
     return;
   }
   const fane = faner.find(f => f.id === tilstand.fane);
-  innhold.replaceChildren(...visFane(beregnFane(fane, p), { visInfo, visGrunnlag, sloyfeLenke: sloyfeLenke(p) }));
+  innhold.replaceChildren(...visFane(beregnFane(fane, p), { visInfo, visGrunnlag, sloyfeLenke: sloyfeLenke(p), ordning: ordning() }));
 }
 
 function settAlder(indeks) {
@@ -169,8 +186,21 @@ function lukkRedigering() {
   oppdater();
 }
 
+// Kolonnen med dose per kg kan skjules for å gi plass. Dosen per kg står
+// fortsatt i grunnlaget når man trykker på medikamentet. Valget huskes.
+const PERKG = 'baab-vis-perkg';
+function settPerKg(vis) {
+  document.documentElement.classList.toggle('uten-perkg', !vis);
+  $('vis-perkg').setAttribute('aria-pressed', String(vis));
+  try { localStorage.setItem(PERKG, vis ? '1' : '0'); } catch { /* privat modus */ }
+}
+
 function start() {
   startFelles();
+  let visPerKg = true;
+  try { visPerKg = localStorage.getItem(PERKG) !== '0'; } catch { /* privat modus */ }
+  settPerKg(visPerKg);
+  $('vis-perkg').addEventListener('click', () => settPerKg(visPerKg = !visPerKg));
   $('alder').max = String(aldere.length - 1);
   $('alder').addEventListener('input', e => settAlder(Number(e.target.value)));
   $('alder-minus').addEventListener('click', () => settAlder(tilstand.alderIndeks - 1));
