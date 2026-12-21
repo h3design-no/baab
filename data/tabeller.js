@@ -25,7 +25,9 @@ export const vektEstimat = {
 };
 
 // Grenser for oppgitt vekt. Utenfor vises ingen verdier.
-export const vektGrenser = { minKg: 0.3, maksKg: 200 };
+// BAAB dekker ikke premature eller barn under 2,5 kg (hka; v1 tok imot ned til 0,3 kg).
+// Over varselOverKg vises en advarsel: utenfor det appen er laget for.
+export const vektGrenser = { minKg: 2.5, maksKg: 200, varselOverKg: 100 };
 // Avviker oppgitt vekt mer enn dette fra anslått vekt, vises en advarsel.
 export const vektAvvikVarselAndel = 0.5;
 

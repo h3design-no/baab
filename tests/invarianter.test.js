@@ -97,7 +97,7 @@ test('medikamenter: dose, maks, volum og visning henger sammen', () => {
 
 test('alle faner: ingen NaN/undefined for noen alder, vekt eller brannprosent', () => {
   for (const alderMnd of aldere) {
-    for (const vekt of ['', '0,3', '0.8', '3', '12,5', '30', '33', '70', '200']) {
+    for (const vekt of ['', '2,5', '2.6', '3', '12,5', '30', '33', '70', '200']) {
       for (const brann of ['', '5', '25', '100']) {
         const p = lagPasient({ alderMnd, vekt, brann });
         assert.deepEqual(p.feil, [], `${alderMnd} mnd ${vekt} kg ${brann} %`);
@@ -141,11 +141,17 @@ test('pasient: tolkning og grenser for vekt og brannskade', () => {
 
   assert.equal(lagPasient({ alderMnd: 36, vekt: '16' }).vektAnslått, false);
   assert.ok(lagPasient({ alderMnd: 36, vekt: '0,2' }).feil.length);
+  assert.match(lagPasient({ alderMnd: 0, vekt: '2,4' }).feil[0], /dekker ikke premature/);
+  assert.deepEqual(lagPasient({ alderMnd: 0, vekt: '2,5' }).feil, []);
+  assert.match(lagPasient({ alderMnd: 0 }).advarsler.join(), /Nyfødt/, 'nyfødt gir merknad');
+  assert.equal(lagPasient({ alderMnd: 1 }).advarsler.length, 0);
+  assert.match(lagPasient({ alderMnd: 216, vekt: '101' }).advarsler.join(), /Over 100 kg/);
+  assert.doesNotMatch(lagPasient({ alderMnd: 216, vekt: '100' }).advarsler.join(), /Over 100 kg/);
   assert.ok(lagPasient({ alderMnd: 36, vekt: '201' }).feil.length);
   assert.ok(lagPasient({ alderMnd: 36, vekt: 'abc' }).feil.length);
   assert.ok(lagPasient({ alderMnd: 37 }).feil.length, 'ugyldig alderstrinn');
   assert.ok(lagPasient({ alderMnd: 36, brann: '101' }).feil.length);
-  assert.equal(lagPasient({ alderMnd: 36, vekt: '150' }).advarsler.length, 1, 'stort avvik fra anslått vekt gir advarsel');
+  assert.equal(lagPasient({ alderMnd: 36, vekt: '90' }).advarsler.length, 1, 'stort avvik fra anslått vekt gir advarsel');
   assert.equal(lagPasient({ alderMnd: 36, vekt: '18' }).advarsler.length, 0);
 });
 

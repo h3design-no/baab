@@ -7,13 +7,14 @@ import assert from 'node:assert/strict';
 import { V1_ALDERE, v1Faner, v1Slider } from './fasit-v1.js';
 import { avvik } from './avvik.js';
 import { faner } from '../data/faner.js';
-import { aldere } from '../data/tabeller.js';
+import { aldere, vektGrenser } from '../data/tabeller.js';
 import { lagPasient, anslåttVekt } from '../motor/pasient.js';
 import { beregnFane } from '../motor/fane.js';
 
 const FELT = ['title', 'dose', 'dose_volume', 'formula', 'class', 'dialogText'];
-const HELE_KILO = Array.from({ length: 150 }, (_, i) => String(i + 1));
-const DESIMALVEKTER = ['1.5', '2.5', '4.9', '5.1', '7.4', '7.5', '12.3', '12.7', '25.1', '29.9', '30.1', '32.9', '33.3', '53.5', '70.5', '99.9'];
+// Vekter under vektGrenser.minKg (2,5 kg) avvises i v2 (avvik under-2-5-kg) og sammenlignes ikke.
+const HELE_KILO = Array.from({ length: 150 }, (_, i) => String(i + 1)).filter(v => Number(v) >= vektGrenser.minKg);
+const DESIMALVEKTER = ['2.5', '2.6', '4.9', '5.1', '7.4', '7.5', '12.3', '12.7', '25.1', '29.9', '30.1', '32.9', '33.3', '53.5', '70.5', '99.9'];
 const BRANN = ['', '0', '9', '10', '14', '15', '20', '50', '100'];
 
 // v2-rad → samme form som v1

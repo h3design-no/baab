@@ -423,6 +423,17 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'under-2-5-kg',
+    felt: [],
+    forvent: v1 => v1,
+    grunn: 'v1 regnet ut alt ned til 0,3 kg. BAAB dekker ikke premature og barn med svært lav vekt: under 2,5 kg vises '
+      + 'ingen verdier, bare «BAAB dekker ikke premature eller barn under 2,5 kg. Bruk nyfødtveilederen». Ved 0 måneder '
+      + 'står en merknad om at verdiene gjelder fullbårne barn, og over 100 kg en advarsel om at det er utenfor det appen '
+      + 'er laget for (hka). Funn P3, P6, P7, P13.',
+    status: 'godkjent',
+    brukesIkkeAvRader: true,
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

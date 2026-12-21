@@ -5,6 +5,8 @@ import {
   aldere, vektEstimat, vektGrenser, vektAvvikVarselAndel,
 } from '../data/tabeller.js';
 
+const komma = n => String(n).replace('.', ',');
+
 export function alderTekst(alderMnd) {
   if (alderMnd < 19) return alderMnd === 1 ? '1 måned' : `${alderMnd} måneder`;
   return `${Math.ceil(alderMnd / 12)} år`;
@@ -37,14 +39,24 @@ export function lagPasient({ alderMnd, vekt = '', brann = '' }) {
   let vektKg = estimatKg;
   if (oppgitt !== null) {
     if (Number.isNaN(oppgitt)) feil.push('Vekten må være et tall, f.eks. 12,5.');
-    else if (oppgitt < vektGrenser.minKg || oppgitt > vektGrenser.maksKg) {
-      feil.push(`Vekten må være mellom ${String(vektGrenser.minKg).replace('.', ',')} og ${vektGrenser.maksKg} kg.`);
+    else if (oppgitt < vektGrenser.minKg) {
+      feil.push(`BAAB dekker ikke premature eller barn under ${komma(vektGrenser.minKg)} kg. Bruk nyfødtveilederen (Norsk barnelegeforening).`);
+    } else if (oppgitt > vektGrenser.maksKg) {
+      feil.push(`Vekten må være mellom ${komma(vektGrenser.minKg)} og ${vektGrenser.maksKg} kg.`);
     } else {
       vektKg = oppgitt;
+      if (oppgitt > vektGrenser.varselOverKg) {
+        advarsler.push(`Over ${vektGrenser.varselOverKg} kg er utenfor det BAAB er laget for. Kontroller doser og utstyr mot voksenpraksis.`);
+      }
       if (estimatKg && Math.abs(oppgitt - estimatKg) / estimatKg > vektAvvikVarselAndel) {
-        advarsler.push(`Oppgitt vekt (${String(oppgitt).replace('.', ',')} kg) avviker mye fra anslått vekt for alderen (~${estimatKg} kg). Kontroller vekt og alder.`);
+        advarsler.push(`Oppgitt vekt (${komma(oppgitt)} kg) avviker mye fra anslått vekt for alderen (~${estimatKg} kg). Kontroller vekt og alder.`);
       }
     }
+  }
+
+  if (alderMnd === 0) {
+    advarsler.push('Nyfødt: verdiene gjelder fullbårne barn. Væske og utstyr tar ikke hensyn til levedøgn og '
+      + 'svangerskapsalder. Se nyfødtveilederen (Norsk barnelegeforening).');
   }
 
   const brannTall = tolkTall(brann);
