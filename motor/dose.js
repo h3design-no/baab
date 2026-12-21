@@ -57,6 +57,8 @@ function sjekkFelt(r) {
   }
 }
 
+const mnd = n => `${n} ${n === 1 ? 'måned' : 'måneder'}`;
+
 // Beregner én medikamentrad. Returnerer både tekstene som vises og tallene
 // bak dem (doseGrunn i μg/μmol, volumMl), som testene kontrollerer mot hverandre.
 export function beregnDose(med, regimNavn, pasient) {
@@ -69,8 +71,8 @@ export function beregnDose(med, regimNavn, pasient) {
   if (r.minAlderMnd !== undefined && pasient.alderMnd < r.minAlderMnd) {
     return {
       tittel, klasse: 'default', info: '',
-      dose: 'Nedre aldersgrense:', volum: `${r.minAlderMnd} måneder`, perKg: '',
-      grunnlag: [`Gis ikke under ${r.minAlderMnd} måneder (pasienten er ${pasient.alderMnd} måneder)`],
+      dose: 'Nedre aldersgrense:', volum: mnd(r.minAlderMnd), perKg: '',
+      grunnlag: [`Gis ikke under ${mnd(r.minAlderMnd)} (pasienten er ${mnd(pasient.alderMnd)})`],
       underAldersgrense: true,
     };
   }

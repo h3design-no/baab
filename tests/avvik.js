@@ -300,6 +300,16 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'aldersgrense-1-maaned',
+    tittel: /^(Cisatrakurium|Ondansetron) /,
+    felt: ['dose', 'dose_volume', 'formula', 'class'],
+    forvent: (v1, felt, p) => (p.alderMnd >= 1 ? v1
+      : { dose: 'Nedre aldersgrense:', dose_volume: '1 måned', formula: '', class: 'default' }[felt]),
+    grunn: 'Cisatrakurium og ondansetron hadde ingen nedre aldersgrense, men preparatomtalene gjelder fra 1 måned. '
+      + 'Ved 0 måneder viser radene nå «Nedre aldersgrense: 1 måned» i stedet for en dose (hka). Fra 1 måned er tallene uendret.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

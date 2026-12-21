@@ -128,7 +128,8 @@ export const medikamenter = {
   cisatrakurium: {
     gruppe: 'Muskelrelaksantia',
     navn: 'Cisatrakurium', styrke: '2 mg/ml', klasse: 'nmbd', info: '',
-    regimer: { standard: { dose: '0,15 mg/kg', maks: '100 mg' } },
+    // Ikke under 1 måned (Nimbex, Cisatracurium Kalceks pkt. 4.2; hka).
+    regimer: { standard: { dose: '0,15 mg/kg', maks: '100 mg', minAlderMnd: 1 } },
   },
 
   deksametason: {
@@ -272,7 +273,8 @@ export const medikamenter = {
   ondansetron: {
     gruppe: 'Antiemetika',
     navn: 'Ondansetron', styrke: '2 mg/ml', info: '',
-    regimer: { standard: { dose: '0,1 mg/kg', maks: '4 mg' } },
+    // Fra 1 måned (postoperativ kvalme, preparatomtalen; hka).
+    regimer: { standard: { dose: '0,1 mg/kg', maks: '4 mg', minAlderMnd: 1 } },
   },
 
   paracetamol: {
