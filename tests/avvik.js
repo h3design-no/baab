@@ -319,6 +319,20 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'blodvolum-ous',
+    tittel: /^Blodvolum/,
+    felt: ['dose'],
+    // v1: 85 ml/kg til og med 12 mnd, 80 til og med 36 mnd. v2: 80 fra 12 mnd, 75 fra 36 mnd.
+    forvent: (v1, felt, p) => {
+      const mlPerKg = p.alderMnd === 12 ? 80 : p.alderMnd === 36 ? 75 : null;
+      return mlPerKg ? `${Math.round(p.vektKg * mlPerKg * 100) / 100} ml` : `${v1} ml`;
+    },
+    grunn: 'Blodvolumet skiftet fra 85 til 80 ml/kg først ved 13 måneder og fra 80 til 75 ml/kg først etter 3 år. '
+      + 'OUS Traumemanualen (tabell 19.4) har < 1 år 85, 1–2 år 80 og fra 3 år 75 ml/kg (hka: følg OUS). '
+      + 'Endringen gjelder 12 måneder (80) og 3 år (75). Funn P14.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

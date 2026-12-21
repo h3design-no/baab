@@ -51,9 +51,11 @@ export const sirkulasjon = [
   { hr: '70 - 110', sbt: '115' },
 ];
 
+// OUS Traumemanualen 2020, tabell 19.4: < 1 år 85, 1–2 år 80, fra 3 år 75 ml/kg.
+// (v1 skiftet først ved 13 og 37 måneder; rettet, avvik blodvolum-ous.)
 export const blodvolum = [
-  { opptilÅr: 1, mlPerKg: 85 },
-  { opptilÅr: 3, mlPerKg: 80 },
+  { underÅr: 1, mlPerKg: 85 },
+  { underÅr: 3, mlPerKg: 80 },
   { mlPerKg: 75 },
 ];
 
