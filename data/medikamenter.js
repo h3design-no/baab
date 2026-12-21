@@ -368,7 +368,7 @@ export const medikamenter = {
   traneksamsyre: {
     gruppe: 'Blod og koagulasjon',
     navn: 'Traneksamsyre', styrke: '100 mg/ml', info: '',
-    regimer: { standard: { dose: '15 mg/kg', maks: '1500 mg' } },
+    regimer: { standard: { dose: '15 mg/kg', maks: '1 g' } },   // v1: 1500 mg; 1 g som i traumekildene (hka)
   },
 
   vekuronium: {

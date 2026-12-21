@@ -310,6 +310,15 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'traneksamsyre-tak',
+    tittel: /^Traneksamsyre /,
+    felt: ['dose', 'dose_volume'],
+    godta: (v1, v2, felt) => medTak(v1, v2, felt, 1000, 10),
+    grunn: 'Taket for traneksamsyre var 1,5 g; nå 1 g (10 ml), som i traumekildene (OUS Traumemanualen, RCUK) (hka). '
+      + 'Taket nås ved 67 kg; under det er dosene uendret.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
