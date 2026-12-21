@@ -154,7 +154,7 @@ export const faner = [
       { type: 'overskrift', tekst: 'Væskebehov første døgn' },
       { type: 'tall', rader: ['brann'] },
       { type: 'overskrift', tekst: 'Diurese' },
-      { type: 'tall', rader: ['diurese'] },
+      { type: 'tall', rader: ['brannDiurese'] },
     ],
   },
 

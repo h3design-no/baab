@@ -128,6 +128,14 @@ export const urinproduksjon = [
   { mlPerKgT: 0.5 },
 ];
 
+// Mål for timediurese ved brannskade (OUS Traumemanualen, Brannskader, Metodebok
+// v2.6, 2026): barn under 30 kg 1–2 ml/kg/t; voksne 0,5–1 ml/kg/t, brukt over 30 kg
+// som for Parkland-formelen.
+export const brannDiurese = [
+  { opptilKg: 30, fraMlPerKgT: 1, tilMlPerKgT: 2 },
+  { fraMlPerKgT: 0.5, tilMlPerKgT: 1 },
+];
+
 // Blærevolum (ml) = alder i år × 30 + 30, rundet til hele ml, høyst 400 ml.
 // Formelen gjelder til 12 år (NBF); taket nås ved 12 år og 4 måneder (hka).
 export const blaerevolum = { mlPerÅr: 30, tilleggMl: 30, maksMl: 400 };

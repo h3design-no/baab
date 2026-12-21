@@ -192,6 +192,24 @@ export function diurese(p) {
   ];
 }
 
+// Brann-fanen: diuresemålet ved brannskade i stedet for normal urinproduksjon.
+export function brannDiurese(p) {
+  const { fraMlPerKgT: fra, tilMlPerKgT: til } = velg(T.brannDiurese, p);
+  const [, ...resten] = diurese(p);
+  return [
+    {
+      tittel: 'Diuresemål', navn: 'Mål for timediurese ved brannskade',
+      verdi: `${tall(rund(p.vektKg * fra))} - ${tall(rund(p.vektKg * til))} ml/t`, klasse: 'yellow',
+      grunnlag: [
+        `${tall(fra)}–${tall(til)} ml/kg/t × ${kg(p)}`,
+        `${tall(fra)}–${tall(til)} ml/kg/t: ${båndTekst(T.brannDiurese, p)}`,
+        'OUS Traumemanualen: infusjonen styres etter timediuresen',
+      ],
+    },
+    ...resten,
+  ];
+}
+
 // ---------- Blod ----------
 
 // Tre figurer, én per produkt. Visningen er den samme for Blodprodukter og MTP.
@@ -272,6 +290,7 @@ export const BEREGNINGER = {
   vaeske: { type: 'tall', fn: vaeske },
   brann: { type: 'tall', fn: brann },
   diurese: { type: 'tall', fn: diurese },
+  brannDiurese: { type: 'tall', fn: brannDiurese },
   hypotensjon: { type: 'tall', fn: hypotensjon },
   blodprodukter: { type: 'tall', fn: blodprodukter },
   mtp: { type: 'tall', fn: mtp },

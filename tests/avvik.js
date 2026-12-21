@@ -364,6 +364,28 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'brann-diuresemaal',
+    tittel: /^Urinproduksjon/,
+    faner: ['brann'],
+    felt: [],
+    fjernRad: true,
+    forvent: v1 => v1,
+    grunn: 'Brann-fanen viste normal urinproduksjon etter alder (2 / 1,5 / 1 / 0,5 ml/kg/t). Nå viser den målet for '
+      + 'timediurese ved brannskade etter OUS Traumemanualen: under 30 kg 1–2 ml/kg/t, over 30 kg 0,5–1 ml/kg/t som '
+      + 'for voksne (hka). Akutt-fanen viser fortsatt normal urinproduksjon. Funn P11.',
+    status: 'godkjent',
+  },
+  {
+    id: 'brann-diuresemaal-ny',
+    tittel: /^Diuresemål$/,
+    faner: ['brann'],
+    felt: [],
+    nyRad: true,
+    forvent: v1 => v1,
+    grunn: 'Se brann-diuresemaal.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
