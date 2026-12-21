@@ -72,12 +72,34 @@ export function luftvei(p) {
   const l = velg(T.luftvei, p);
   const lma = velg(T.larynxmaske, p).str;
   const grunnlag = [oppslag(T.luftvei, p)];
+  const anslag = 'Veiledende etter alder; velg etter barnets størrelse og ha én størrelse over og under klar';
   return [
-    { tittel: 'Tube', navn: 'Endotrakealtube, størrelse', verdi: l.tube, klasse: '', grunnlag },
-    { tittel: 'Lengde', navn: 'Tubelengde', verdi: `${l.lengde} cm`, klasse: '', grunnlag },
-    { tittel: 'MAC', navn: 'Laryngoskopblad (Macintosh)', verdi: l.blad, klasse: '', grunnlag },
-    { tittel: 'Maske', verdi: `# ${l.maske}`, klasse: '', grunnlag },
-    { tittel: 'Svelgtube', verdi: l.svelgtube, klasse: '', grunnlag },
+    {
+      tittel: 'Tube', navn: 'Endotrakealtube, indre diameter (mm)', verdi: l.tube, klasse: '',
+      grunnlag: [
+        'Cuffet tube (OUS bruker Microcuff til alle barn), indre diameter i mm',
+        'Over 2 år nær formelen alder/4 + 3,5',
+        anslag, ...grunnlag,
+      ],
+    },
+    {
+      tittel: 'Lengde', navn: 'Tubelengde, oral', verdi: `${l.lengde} cm`, klasse: '',
+      grunnlag: [
+        'Oral tube, målt fra leppen (nasal tube: ca. 3 cm lenger)',
+        'Over 2 år nær formelen alder/2 + 12',
+        'Kontroller posisjonen klinisk og med røntgen',
+        ...grunnlag,
+      ],
+    },
+    { tittel: 'MAC', navn: 'Laryngoskopblad (Macintosh)', verdi: l.blad, klasse: '', grunnlag: ['Hos de minste brukes ofte rett blad (Miller)', ...grunnlag] },
+    {
+      tittel: 'Maske', navn: 'Ansiktsmaske', verdi: `# ${l.maske}`, klasse: '',
+      grunnlag: ['Størrelsene varierer mellom produsenter: kontroller at masken dekker nese og munn og tetter', ...grunnlag],
+    },
+    {
+      tittel: 'Svelgtube', verdi: l.svelgtube, klasse: '',
+      grunnlag: ['Farge og størrelse etter ISO-standard', 'Mål fra fortennene til kjevevinkelen', ...grunnlag],
+    },
     { tittel: 'LMA', navn: 'Larynxmaske', verdi: `# ${lma}`, klasse: '', grunnlag: [oppslag(T.larynxmaske, p)] },
   ];
 }
@@ -133,7 +155,11 @@ export function vaeske(p) {
   return [
     {
       tittel: 'Basalbehov Plasmalyte Glucos', verdi: `${tall(rund(hs))} ml/døgn`, klasse: '',
-      grunnlag: [hollidaySegarTekst(), `Vekt ${kg(p)}`],
+      grunnlag: [
+        hollidaySegarTekst(), `Vekt ${kg(p)}`,
+        `100 % gjelder friske barn. Etter operasjon og ved akutt sykdom gis ofte ca. 80 % (${tall(rund(hs * 0.8))} ml/døgn) de første 1–2 døgnene (NBF)`,
+        'Trekk fra annen væske og ernæring som gis',
+      ],
     },
     { tittel: 'Hastighet', verdi: `${tall((hs / 24).toFixed(1))} ml/t`, klasse: '', grunnlag: ['Basalbehov per døgn ÷ 24'] },
   ];
@@ -248,14 +274,20 @@ export function mtp(p) {
   const m = T.mtp;
   const ml = tall(rund(p.vektKg * m.mlPerKg));
   if (p.vektKg > m.grenseKg) {
-    const g = [`Over ${m.grenseKg} kg: hele enheter`];
+    const g = [
+      `Over ${m.grenseKg} kg: hele enheter, som til voksne (traumepakke 5 : 5 : 1)`,
+      'Gis etter effekt; ny pakke bestilles ved behov',
+    ];
     return [
       blodfigur('SAG', enheter(m.sagEnheter), g),
       blodfigur('Plasma', enheter(m.plasmaEnheter), g),
       blodfigur('TBC', enheter(m.tbcEnheter), g),
     ];
   }
-  const g = antall => [`${m.mlPerKg} ml/kg × ${kg(p)} = ${ml} ml per enhet`, enheter(antall), `Til og med ${m.grenseKg} kg`];
+  const g = antall => [
+    `${m.mlPerKg} ml/kg × ${kg(p)} = ${ml} ml per delmengde`, `${antall} × ${ml} ml`,
+    `Til og med ${m.grenseKg} kg; over det hele enheter`, 'Gis etter effekt',
+  ];
   return [
     blodfigur('SAG', `${ml} ml x 4`, g(4)),
     blodfigur('Plasma', `${ml} ml x 4`, g(4)),
