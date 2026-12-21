@@ -127,6 +127,14 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'blodvolum-ml',
+    tittel: /^Blodvolum/,
+    felt: ['dose'],
+    forvent: v1 => `${v1} ml`,
+    grunn: 'Blodvolumet ble vist uten enhet («1200»). v2 viser «1200 ml».',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

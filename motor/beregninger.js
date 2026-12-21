@@ -51,7 +51,7 @@ export function sirkulasjon(p) {
 export function blodvolum(p) {
   const { mlPerKg } = velg(T.blodvolum, p);
   return [{
-    tittel: 'Blodvolum', verdi: tall(rund(p.vektKg * mlPerKg)), klasse: 'red',
+    tittel: 'Blodvolum', verdi: `${tall(rund(p.vektKg * mlPerKg))} ml`, klasse: 'red',
     grunnlag: [`${mlPerKg} ml/kg × ${kg(p)}`, `${mlPerKg} ml/kg: ${båndTekst(T.blodvolum, p)}`],
   }];
 }
