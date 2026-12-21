@@ -6,6 +6,7 @@
 // skjule andre endringer i samme felt.
 //
 //   felt: title | dose | dose_volume | formula | class | dialogText
+//   forvent(v1tekst, felt, pasient): pasienten (vektKg, alderMnd) for avvik som avhenger av den
 //   status: 'til godkjenning' til hka har godkjent endringen, deretter 'godkjent'
 //   fjernRad: true   v1-raden med tittel som matcher, vises ikke lenger i v2
 //   delRad: v1rad → [rader]   v1-raden vises som disse radene i v2 (i v1-form)
@@ -132,6 +133,17 @@ export const avvik = [
     felt: ['dose'],
     forvent: v1 => `${v1} ml`,
     grunn: 'Blodvolumet ble vist uten enhet («1200»). v2 viser «1200 ml».',
+    status: 'godkjent',
+  },
+  {
+    id: 'autoinjektor-30-kg',
+    tittel: /^Adrenalin autoinjektor/,
+    felt: ['dose', 'dose_volume', 'formula'],
+    forvent: (v1, felt, p) => (p.vektKg === 30
+      ? { dose: '300 μg', dose_volume: '(0,3 mg)', formula: '≥ 30 kg' }[felt]
+      : v1.replace('> 30 kg', '≥ 30 kg')),
+    grunn: 'Ved nøyaktig 30 kg ga v1 150 μg (≤ 30 kg). Kildene sier «< 30 kg: 150, > 30 kg: 300» og '
+      + 'sier ingenting om 30 kg; hka har valgt 300 μg fra og med 30 kg. Etiketten «> 30 kg» er «≥ 30 kg».',
     status: 'godkjent',
   },
   {

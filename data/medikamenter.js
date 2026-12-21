@@ -365,8 +365,8 @@ export const fasteRader = {
     info: 'EpiPen®, Jext®, Emerade® brukes dersom tilgjengelig.<br>eHåndbok OUS: < 30 kg: 150 mikrog (0,15 mg), > 30 kg: 300 mikrog (0,3 mg). Voksne 300 eller 500 mikrog.<br>Plakat OUS: 150 mikrog fra 15 kg.<br>NBF: 0,15 mg til 7,5–25 kg, 0,3 mg > 25 kg, Emerade 0,5 mg kan brukes til ungdom > 60 kg. Under 7,5 kg: trekk opp 1 mg/ml i sprøyte.',
     etterVekt: [
       { underKg: 7.5, kolonner: ['Bruk sprøyte', '', '< 7,5 kg'] },
-      { opptilKg: 30, kolonner: ['150 μg', '(0,15 mg)', '7,5-30 kg'] },
-      { kolonner: ['300 μg', '(0,3 mg)', '> 30 kg'] },
+      { underKg: 30, kolonner: ['150 μg', '(0,15 mg)', '7,5-30 kg'] },
+      { kolonner: ['300 μg', '(0,3 mg)', '≥ 30 kg'] },   // fra og med 30 kg (hka)
     ],
   },
 

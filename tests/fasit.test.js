@@ -80,7 +80,7 @@ function ordne(fane, v1før, v2rader, hvor) {
   return [sorter(v1, forventetTittel), sorter(v2rader, b => norm(b.title, 'title'))];
 }
 
-function sammenlign(fane, v1alle, v2alle, hvor, desimalvekt = false) {
+function sammenlign(fane, v1alle, v2alle, hvor, desimalvekt, pasient) {
   const [v1rader, v2rader] = ordne(fane, v1alle, v2alle, hvor);
   assert.equal(v2rader.length, v1rader.length, `${hvor} ${fane}: antall rader`);
   v1rader.forEach((a, i) => {
@@ -92,7 +92,7 @@ function sammenlign(fane, v1alle, v2alle, hvor, desimalvekt = false) {
       if (flyttallsstøy(x) && !flyttallsstøy(y)) { støy++; continue; }
       if (desimalvekt && næreTall(x, y)) { avrunding++; continue; }
       const av = avvik.find(av => av.felt.includes(felt) && (!av.tittel || av.tittel.test(String(a.title)))
-        && norm(av.forvent(String(a[felt] ?? ''), felt), felt) === y);
+        && norm(av.forvent(String(a[felt] ?? ''), felt, pasient), felt) === y);
       if (av) { bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1); continue; }
       assert.fail(`${hvor} ${fane} rad ${i + 1} «${a.title}» felt ${felt}:\n  v1: ${JSON.stringify(a[felt])}\n  v2: ${JSON.stringify(b[felt])}`);
     }
@@ -127,7 +127,7 @@ test('alle faner: hver alder × anslått vekt og 1–150 kg og desimalvekter', (
       const v2 = v2Faner(p);
       assert.deepEqual(Object.keys(v2), Object.keys(v1));
       for (const fane of Object.keys(v1)) {
-        sammenlign(fane, v1[fane], v2[fane], `${mnd} mnd, ${vekt ?? '~'} kg:`, DESIMALVEKTER.includes(vekt));
+        sammenlign(fane, v1[fane], v2[fane], `${mnd} mnd, ${vekt ?? '~'} kg:`, DESIMALVEKTER.includes(vekt), p);
       }
       n++;
     }
@@ -141,7 +141,7 @@ test('brannfanen: brannprosenter × vekter', () => {
       for (const mnd of [0, 36, 216]) {
         const v1 = v1Faner(String(mnd), vekt, brann).brann;
         const p = lagPasient({ alderMnd: mnd, vekt, brann });
-        sammenlign('brann', v1, v2Faner(p).brann, `${mnd} mnd, ${vekt} kg, ${brann} %:`, DESIMALVEKTER.includes(vekt));
+        sammenlign('brann', v1, v2Faner(p).brann, `${mnd} mnd, ${vekt} kg, ${brann} %:`, DESIMALVEKTER.includes(vekt), p);
       }
     }
   }
