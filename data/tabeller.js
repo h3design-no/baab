@@ -149,7 +149,10 @@ export const kateter = [
 
 // ---------- Blod ----------
 
-export const blodprodukter = { mlPerKg: 5, maksSagMl: 250, maksPlasmaMl: 200 };
+// 5 ml/kg av hvert produkt. Fra enEnhetFraKg vises én enhet av hvert i stedet:
+// 5 ml/kg er da minst én pose plasma (200 ml) og nær én pose SAG (250 ml) (hka).
+// (v1 stoppet SAG på 250 ml og plasma på 200 ml og ga TBC uten tak; avvik blod-en-enhet.)
+export const blodprodukter = { mlPerKg: 5, enEnhetFraKg: 40 };
 
 // Massiv transfusjonsprotokoll: over grenseKg gis hele enheter.
 export const mtp = { grenseKg: 30, mlPerKg: 5, sagEnheter: 5, plasmaEnheter: 5, tbcEnheter: 1 };

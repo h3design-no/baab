@@ -225,11 +225,12 @@ export function blodprodukter(p) {
   const b = T.blodprodukter;
   const ml = rund(p.vektKg * b.mlPerKg);
   const utregning = `${b.mlPerKg} ml/kg × ${kg(p)} = ${tall(ml)} ml`;
-  return [
-    blodfigur('SAG', `${tall(Math.min(ml, b.maksSagMl))} ml`, [utregning, `Høyst ${b.maksSagMl} ml`]),
-    blodfigur('Plasma', `${tall(Math.min(ml, b.maksPlasmaMl))} ml`, [utregning, `Høyst ${b.maksPlasmaMl} ml`]),
-    blodfigur('TBC', `${tall(ml)} ml`, [utregning]),
-  ];
+  if (p.vektKg >= b.enEnhetFraKg) {
+    const g = [utregning, `Fra ${b.enEnhetFraKg} kg: én enhet (pose) av hvert produkt`];
+    return ['SAG', 'Plasma', 'TBC'].map(produkt => blodfigur(produkt, enheter(1), g));
+  }
+  const g = [utregning, `Fra ${b.enEnhetFraKg} kg: én enhet av hvert produkt`];
+  return ['SAG', 'Plasma', 'TBC'].map(produkt => blodfigur(produkt, `${tall(ml)} ml`, g));
 }
 
 // Massiv transfusjonsprotokoll: ml per enhet til og med grensen, hele enheter over.

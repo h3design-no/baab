@@ -386,6 +386,16 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'blod-en-enhet',
+    tittel: /^(SAG|Plasma|TBC)$/,
+    felt: ['dose'],
+    // Gjelder Blodprodukter (ml-verdier); MTP over 30 kg viser allerede enheter og er uendret.
+    forvent: (v1, felt, p) => (p.vektKg >= 40 && / ml$/.test(v1) ? '1 enhet' : v1),
+    grunn: 'Blodprodukter stoppet SAG på 250 ml og plasma på 200 ml, mens TBC fortsatte uten tak (500 ml ved 100 kg). '
+      + 'Nå viser alle tre «1 enhet» fra 40 kg, der 5 ml/kg er én pose plasma (hka). Under 40 kg er tallene uendret. Funn P15.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
