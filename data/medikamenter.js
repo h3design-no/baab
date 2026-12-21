@@ -280,7 +280,7 @@ export const medikamenter = {
   paracetamol: {
     gruppe: 'Paracetamol og NSAID',
     navn: 'Paracetamol', styrke: '10 mg/ml', info: '',
-    regimer: { standard: { dose: '15–20 mg/kg' } },
+    regimer: { standard: { dose: '15–20 mg/kg', maks: '1 g' } },   // tak 1 g (hka, kvalitetskontroll)
   },
 
   parekoksib: {

@@ -27,6 +27,22 @@ function masseTilMmol(tekst, perKg = '') {
   return `${parseFloat(mmol.toFixed(2))} mmol${perKg}`;
 }
 
+// Nytt tak: v2 viser v1-tallene (dose i mg, volum i ml), men ingen over taket.
+// '1.05 - 1.4 g' med tak 1000 mg → '1 g'; '0.9 - 1.2 g' → '0.9 - 1 g'.
+function medTak(v1, v2, felt, takMg, takMl) {
+  const MG = { 'μg': 1e-3, mg: 1, g: 1e3, ml: 1 };
+  const mengder = s => {
+    const m = s.match(/^([\d.]+)(?: - ([\d.]+))? (μg|mg|g|ml)$/);
+    return m ? [m[1], m[2]].filter(Boolean).map(x => Number(x) * MG[m[3]]) : null;
+  };
+  const tak = felt === 'dose' ? takMg : takMl;
+  const a = mengder(v1)?.map(x => Math.min(x, tak));
+  const b = mengder(v2);
+  if (!a || !b) return false;
+  const forventet = a.length === 2 && Math.abs(a[0] - a[1]) < 1e-9 ? [a[0]] : a;
+  return forventet.length === b.length && forventet.every((x, i) => Math.abs(x - b[i]) <= 1e-3 * Math.max(1, x));
+}
+
 // Titler der formelen er flyttet ut i grunnlaget (vises ved trykk på verdien).
 const NYE_TITLER = [
   [/^Robinul\/Neostigmin 0\.5 \/ 2\.5 mg\/ml$/, 'Robinul-Neostigmin 0,5/2,5 mg/ml'],
@@ -224,6 +240,15 @@ export const avvik = [
     grunn: 'Raden regner med klonidin 15 μg/ml, mens preparatene er 150 μg/ml. Raden har nå merknaden «Fortynnet: '
       + '1 ml 150 μg/ml + 9 ml NaCl 9 mg/ml», og dialogen forklarer fortynningen (plassholderen «test» er erstattet). '
       + 'Dosen og volumet er uendret.',
+    status: 'godkjent',
+  },
+  {
+    id: 'paracetamol-tak',
+    tittel: /^Paracetamol /,
+    felt: ['dose', 'dose_volume'],
+    godta: (v1, v2, felt) => medTak(v1, v2, felt, 1000, 100),
+    grunn: 'Paracetamol i.v. hadde ikke tak: 15 år og 70 kg ga 1,05–1,4 g (105–140 ml). Nå høyst 1 g (100 ml) per dose, '
+      + 'som i preparatomtalen og smerteretningslinjen (hka). Under 50 kg er dosene uendret.',
     status: 'godkjent',
   },
   {
