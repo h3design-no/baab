@@ -432,6 +432,13 @@ export const preparater = {
       { navn: 'Rokuroniumbromid Fresenius Kabi', former: ['injeksjon'], styrker: ['10 mg/ml'] },
     ],
   },
+  ropivakain: {
+    atc: 'N01BB09',
+    preparater: [
+      { navn: 'Naropin', former: ['injeksjon'], kilde: 'tidligere preparatnavn (Aspen), ikke i FEST 2026; bekreftes av hka', utgått: true },
+      { navn: 'Ropivacain Fresenius Kabi', former: ['injeksjon'], styrker: ['2 mg/ml', '5 mg/ml', '7,5 mg/ml', '10 mg/ml'] },
+    ],
+  },
   salbutamol: {
     atc: ['R03AC02', 'R03CC02'],
     preparater: [

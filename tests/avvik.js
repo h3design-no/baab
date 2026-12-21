@@ -279,6 +279,17 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'ropivakain-ny',
+    tittel: /^Ropivakain /,
+    faner: ['oversikt', 'brann', 'medisiner'],
+    felt: [],
+    nyRad: true,
+    forvent: v1 => v1,
+    grunn: 'Ropivakain 2 mg/ml er lagt til (hka): maksdose 3,5 mg/kg, voksentak 225 mg (112,5 ml), som nås ved 64 kg. '
+      + 'Står etter bupivakain i Oversikt og Brann, og i Medisiner.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

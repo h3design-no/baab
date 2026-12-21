@@ -314,6 +314,13 @@ export const medikamenter = {
     regimer: { standard: { dose: '0,6–1,2 mg/kg', maks: '100 mg' } },
   },
 
+  ropivakain: {
+    gruppe: 'Lokalanestetika',
+    navn: 'Ropivakain', styrke: '2 mg/ml', klasse: 'local', info: '',
+    // Maksdose, ikke anbefalt dose; voksentak 225 mg (hka). Ny i v2.
+    regimer: { standard: { dose: '3,5 mg/kg', maks: '225 mg', bareMaks: true } },
+  },
+
   salbutamol: {
     gruppe: 'Bronkodilatorer',
     navn: 'Salbutamol forstøver', styrke: '5 mg/ml', visEnhet: 'mg',
