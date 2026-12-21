@@ -71,6 +71,17 @@ export function styrkerFra(tekst) {
   // samlet («0,5/2,5 mg/ml») og sammenlignes ikke med radens styrke.
   const kombi = tekst.match(/(\d+(?:,\d+)?)\s*(mg|mikrog)\/ml\/(\d+(?:,\d+)?)\s*\2\/ml/);
   if (kombi) return [`${kombi[1]}/${kombi[3]} ${ENHET[kombi[2]][0]}/ml`];
+  // Med ulike enheter («10 mg/ml/5 mikrog/ml», «1 % w/v/0,005 mg/ml»: lidokain med adrenalin):
+  // «10 mg/ml + 5 μg/ml». Første virkestoff sammenlignes med radens styrke.
+  const del = '(\\d+(?:,\\d+)?)\\s*(?:(mikrog|mg)\\/ml|%(?: w\\/v)?)';
+  const blandet = tekst.match(new RegExp(`${del}\\/${del}`));
+  if (blandet) {
+    const perMl = (tall, enhet) => {
+      const mg = enhet ? DESIMAL(tall) * (enhet === 'mikrog' ? 1e-3 : 1) : DESIMAL(tall) * 10;   // % w/v = g/100 ml
+      return mg < 0.1 ? `${komma(parseFloat((mg * 1000).toFixed(6)))} μg/ml` : `${komma(mg)} mg/ml`;
+    };
+    return [`${perMl(blandet[1], blandet[2])} + ${perMl(blandet[3], blandet[4])}`];
+  }
   const ut = [];
   for (const m of tekst.matchAll(/(\d+(?:,\d+)?)\s*(mikrog|mg|g|mmol)\s*\/\s*(?:(\d+(?:,\d+)?)\s*)?(ml|penn)\b/g)) {
     const [, tall, enhet, volum, per] = m;

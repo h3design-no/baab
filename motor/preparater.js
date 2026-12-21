@@ -40,9 +40,10 @@ const ogListe = deler => (deler.length < 2 ? deler.join('') : `${deler.slice(0, 
 
 // '2,5 mg/ml' → mengde per ml i grunnenhet, eller null hvis den ikke kan sammenlignes
 // (per penn, eller en annen type enn raden: mg mot mmol).
+// «10 mg/ml + 5 μg/ml» (lidokain med adrenalin): det første virkestoffet sammenlignes.
 function perMl(styrke, type) {
   try {
-    const s = tolkStyrke(styrke);
+    const s = tolkStyrke(styrke.split(' + ')[0]);
     return s.type === type ? s.verdi * 10 ** s.skift : null;
   } catch { return null; }
 }

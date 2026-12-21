@@ -267,17 +267,30 @@ export const avvik = [
   {
     id: 'lidokain-maksdose',
     tittel: /^Lidokain /,
-    felt: ['dose', 'dose_volume', 'formula'],
-    // Ny dosering: v2 = min(7,5 mg/kg × vekt, 500 mg) av 10 mg/ml, uavhengig av v1-tallene.
+    felt: ['dose', 'dose_volume', 'formula', 'dialogText'],
+    // Ny dosering: v2 = min(5 mg/kg × vekt, 200 mg) av 10 mg/ml, uavhengig av v1-tallene.
     godta: (v1, v2, felt, p) => {
-      if (felt === 'formula') return v2 === 'maks 7.5 mg/kg';
-      const mg = Math.min(7.5 * p.vektKg, 500);
+      if (felt === 'dialogText') return v1 === 'test' && v2 === 'Maksdose uten adrenalin. Med adrenalin: se «Lidokain m/adrenalin».';
+      if (felt === 'formula') return v2 === 'maks 5 mg/kg';
+      const mg = Math.min(5 * p.vektKg, 200);
       const [x, ...rest] = mengder(v2) ?? [];
       const forventet = felt === 'dose' ? mg : mg / 10;
       return rest.length === 0 && Math.abs(x - forventet) <= 0.05 * forventet + 0.005;
     },
-    grunn: 'Lidokain viste 3–7 mg/kg som doseintervall uten tak. Nå er 7,5 mg/kg maksdosen (hka), vist med «maks», '
-      + 'med voksentaket 500 mg (50 ml), som nås ved 67 kg.',
+    grunn: 'Lidokain viste 3–7 mg/kg som doseintervall uten tak og uten skille mellom med og uten adrenalin. Nå er '
+      + 'raden maksdosen uten adrenalin, 5 mg/kg, vist med «maks», med voksentaket 200 mg (20 ml), som nås ved 40 kg. '
+      + 'Med adrenalin står på egen rad (lidokain-adrenalin-ny) (hka).',
+    status: 'godkjent',
+  },
+  {
+    id: 'lidokain-adrenalin-ny',
+    tittel: /^Lidokain m\/adrenalin /,
+    faner: ['oversikt', 'brann', 'medisiner'],
+    felt: [],
+    nyRad: true,
+    forvent: v1 => v1,
+    grunn: 'Lidokain med adrenalin er lagt til som egen rad (hka): maksdose 7 mg/kg av 10 mg/ml, voksentak 500 mg (50 ml), '
+      + 'som nås ved 72 kg. Preparatene (Xylocain-Adrenalin m.fl., ATC N01BB52) er hentet fra FEST. Står etter lidokain.',
     status: 'godkjent',
   },
   {

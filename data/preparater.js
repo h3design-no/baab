@@ -302,6 +302,20 @@ export const preparater = {
       { navn: 'Xyloneural forte', former: ['injeksjon'], styrker: ['20 mg/ml'] },
     ],
   },
+  lidokainAdrenalin: {
+    atc: 'N01BB52',
+    utelatt: ['Lidokain-nafazolin apl', 'Rapydan'],   // nafazolin / tetrakain, ikke adrenalin
+    preparater: [
+      { navn: 'Lidokain/Adrenalin Aguettant', former: ['injeksjon'], styrker: ['10 mg/ml + 5 μg/ml', '20 mg/ml + 5 μg/ml'] },
+      { navn: 'Xylanaest mit Epinephrin', former: ['injeksjon'], styrker: ['10 mg/ml + 5 μg/ml', '20 mg/ml + 5 μg/ml'] },
+      { navn: 'Xylocain Adrenalin', former: ['injeksjon'], styrker: ['10 mg/ml + 5 μg/ml'] },
+      { navn: 'Xylocain Dental Adrenalin', former: ['injeksjon'], styrker: ['20 mg/ml + 12,5 μg/ml'] },
+      { navn: 'Xylocain-Adrenalin', former: ['injeksjon'], styrker: ['10 mg/ml + 5 μg/ml', '20 mg/ml + 5 μg/ml'] },
+      { navn: 'Xylocaine with adrenaline', former: ['injeksjon'], styrker: ['20 mg/ml + 5 μg/ml'] },
+      { navn: 'Xylocaine with epinephrine', former: ['injeksjon'], styrker: ['10 mg/ml + 5 μg/ml'] },
+      { navn: 'Xylocaine-Adrenaline', former: ['injeksjon'], styrker: ['10 mg/ml + 5 μg/ml'] },
+    ],
+  },
   metronidazol: {
     atc: ['J01XD01', 'P01AB01'],
     preparater: [

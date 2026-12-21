@@ -240,9 +240,18 @@ export const medikamenter = {
 
   lidokain: {
     gruppe: 'Lokalanestetika',
-    navn: 'Lidokain', styrke: '10 mg/ml', klasse: 'local', info: '',
-    // Maksdose, ikke anbefalt dose; voksentak 500 mg (hka). v1: 3–7 mg/kg uten tak.
-    regimer: { standard: { dose: '7,5 mg/kg', maks: '500 mg', bareMaks: true } },
+    navn: 'Lidokain', styrke: '10 mg/ml', klasse: 'local',
+    info: 'Maksdose uten adrenalin. Med adrenalin: se «Lidokain m/adrenalin».',
+    // Maksdose uten adrenalin, ikke anbefalt dose; voksentak 200 mg (hka). v1: 3–7 mg/kg uten tak.
+    regimer: { standard: { dose: '5 mg/kg', maks: '200 mg', bareMaks: true } },
+  },
+
+  lidokainAdrenalin: {
+    gruppe: 'Lokalanestetika',
+    navn: 'Lidokain m/adrenalin', styrke: '10 mg/ml', klasse: 'local',
+    info: 'Maksdose med adrenalin (f.eks. Xylocain adrenalin 10 mg/ml + 5 μg/ml). Volumet gjelder 10 mg/ml lidokain.',
+    // Maksdose med adrenalin; voksentak 500 mg (hka).
+    regimer: { standard: { dose: '7 mg/kg', maks: '500 mg', bareMaks: true } },
   },
 
   metronidazol: {

@@ -140,8 +140,11 @@ test('preparater: hvert medikament har ATC-kode og gyldige preparater, og alle f
     for (const p of d.preparater) {
       for (const k of Object.keys(p)) assert.ok(['navn', 'former', 'styrker', 'kilde', 'utgått'].includes(k), `${id} ${p.navn}: ukjent felt «${k}»`);
       for (const s of p.styrker ?? []) {
-        // per ml (sammenlignes med radens styrke), per penn (enhetsdose) eller kombinasjon («0,5/2,5 mg/ml»)
-        const gyldig = /^\d+(,\d+)? (μg|mg)\/penn$/.test(s) || /^[\d,]+\/[\d,]+ (μg|mg)\/ml$/.test(s) || (() => { try { return tolkStyrke(s); } catch { return false; } })();
+        // per ml (sammenlignes med radens styrke), per penn (enhetsdose) eller kombinasjon («0,5/2,5 mg/ml»,
+        // «10 mg/ml + 5 μg/ml»)
+        const perMl = x => { try { return tolkStyrke(x); } catch { return false; } };
+        const gyldig = /^\d+(,\d+)? (μg|mg)\/penn$/.test(s) || /^[\d,]+\/[\d,]+ (μg|mg)\/ml$/.test(s)
+          || s.split(' + ').every(perMl);
         assert.ok(gyldig, `${id} ${p.navn}: ugyldig styrke «${s}»`);
       }
       assert.ok(p.utgått === undefined || (p.utgått === true && p.kilde), `${id} ${p.navn}: utgått: true krever kilde`);
@@ -218,6 +221,16 @@ test('preparater: annen styrke enn raden merkes, enhetsdoser hører til autoinje
   assert.deepEqual([kombi.annenStyrke, kombi.ogsåStyrker], ['', '']);
   assert.equal(preparatlinjer([{ navn: 'X', former: ['injeksjon'], styrker: ['100 μg/ml'] }], 'injeksjon', '0,1 mg/ml')[0].annenStyrke, '', 'μg/ml og mg/ml sammenlignes');
   assert.deepEqual([tablett.merknad, tablett.annenStyrke], ['finnes bare som tabletter', '']);
+  // Lidokain med adrenalin: lidokaindelen sammenlignes med radens styrke.
+  const [ti, tjue] = preparatlinjer([
+    { navn: 'Med adr 10', former: ['injeksjon'], styrker: ['10 mg/ml + 5 μg/ml'] },
+    { navn: 'Med adr 20', former: ['injeksjon'], styrker: ['20 mg/ml + 5 μg/ml'] },
+  ], 'injeksjon', '10 mg/ml');
+  assert.deepEqual([ti.annenStyrke, tjue.annenStyrke], ['', '20 mg/ml + 5 μg/ml']);
+  const { styrkerFra } = await import('../verktoy/preparater.mjs');
+  assert.deepEqual(styrkerFra('inj, oppl 10 mg/ml/5 mikrog/ml'), ['10 mg/ml + 5 μg/ml']);
+  assert.deepEqual(styrkerFra('inj, oppl 1 % w/v/0,005 mg/ml'), ['10 mg/ml + 5 μg/ml']);
+  assert.deepEqual(styrkerFra('inj, oppl 0,5 mg/ml/2,5 mg/ml'), ['0,5/2,5 mg/ml']);
 
   const p = { alderMnd: 60, vektKg: 20, brannPst: 0 };
   const navn = n => beregnRader(n, p)[0].preparater.map(x => x.navn);
