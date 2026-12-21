@@ -434,6 +434,17 @@ export const avvik = [
     brukesIkkeAvRader: true,
   },
   {
+    id: 'vektestimat-vekststudien',
+    felt: [],
+    forvent: v1 => v1,
+    grunn: 'Vektanslaget ved tomt vektfelt er oppdatert etter Vekststudien i Bergen: gjennomsnittet av medianen for jenter '
+      + 'og gutter, rundet til 0,5 kg under 3 år og hele kg fra 3 år (hka). v1 lå inntil 11 % under fra 9 år '
+      + '(f.eks. 13 år 42 → 47 kg, 10 år 31 → 34 kg) og 18 % under ved fødsel (3 → 3,5 kg). Verdiene ved anslått vekt '
+      + 'er kontrollert mot v1 regnet ut med det nye anslaget. Funn P17.',
+    status: 'godkjent',
+    brukesIkkeAvRader: true,
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

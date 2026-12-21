@@ -129,12 +129,16 @@ function v2Faner(pasient) {
   return ut;
 }
 
-test('aldrene og vektestimatet er de samme som i v1', () => {
+// Vektestimatet er nytt (avvik vektestimat-vekststudien): aldrene er de samme som i v1,
+// og hver alder har ett anslag, men tallet er ikke v1s. Faneinnholdet ved anslått vekt
+// sammenlignes derfor med v1 regnet ut ved v2s anslag.
+test('aldrene er de samme som i v1, og hver alder har ett vektanslag', () => {
   assert.deepEqual(aldere, V1_ALDERE);
-  for (let v = 0; v <= 1000; v++) {
-    const { months, estWeight } = v1Slider(v);
-    assert.equal(anslåttVekt(months), estWeight, `slider ${v} (${months} mnd)`);
-  }
+  const v1Mnd = new Set();
+  for (let v = 0; v <= 1000; v++) v1Mnd.add(v1Slider(v).months);
+  assert.deepEqual([...v1Mnd].sort((a, b) => a - b), V1_ALDERE);
+  for (const mnd of aldere) assert.ok(anslåttVekt(mnd) >= 2.5 && Number.isInteger(anslåttVekt(mnd) * 2), `${mnd} mnd`);
+  bruktAvvik.set('vektestimat-vekststudien', 1);
 });
 
 test('alle faner: hver alder × anslått vekt og 1–150 kg og desimalvekter', () => {
@@ -142,14 +146,15 @@ test('alle faner: hver alder × anslått vekt og 1–150 kg og desimalvekter', (
   for (const mnd of V1_ALDERE) {
     const vekter = [null, ...HELE_KILO, ...DESIMALVEKTER];
     for (const vekt of vekter) {
-      const v1vekt = vekt ?? anslåttVekt(mnd);   // som i v1: oppgitt vekt er tekst, anslått er tall
+      const v1vekt = vekt ?? anslåttVekt(mnd);   // som i v1: oppgitt vekt er tekst, anslått er tall (v2s anslag)
       const v1 = v1Faner(String(mnd), v1vekt, '');
       const p = lagPasient({ alderMnd: mnd, vekt: vekt ?? '', brann: '' });
       assert.deepEqual(p.feil, []);
       const v2 = v2Faner(p);
       assert.deepEqual(Object.keys(v2), Object.keys(v1));
       for (const fane of Object.keys(v1)) {
-        sammenlign(fane, v1[fane], v2[fane], `${mnd} mnd, ${vekt ?? '~'} kg:`, DESIMALVEKTER.includes(vekt), p);
+        const desimal = DESIMALVEKTER.includes(vekt) || !Number.isInteger(v1vekt);
+        sammenlign(fane, v1[fane], v2[fane], `${mnd} mnd, ${vekt ?? '~'} kg:`, desimal, p);
       }
       n++;
     }

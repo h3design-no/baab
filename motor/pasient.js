@@ -49,7 +49,7 @@ export function lagPasient({ alderMnd, vekt = '', brann = '' }) {
         advarsler.push(`Over ${vektGrenser.varselOverKg} kg er utenfor det BAAB er laget for. Kontroller doser og utstyr mot voksenpraksis.`);
       }
       if (estimatKg && Math.abs(oppgitt - estimatKg) / estimatKg > vektAvvikVarselAndel) {
-        advarsler.push(`Oppgitt vekt (${komma(oppgitt)} kg) avviker mye fra anslått vekt for alderen (~${estimatKg} kg). Kontroller vekt og alder.`);
+        advarsler.push(`Oppgitt vekt (${komma(oppgitt)} kg) avviker mye fra anslått vekt for alderen (~${komma(estimatKg)} kg). Kontroller vekt og alder.`);
       }
     }
   }

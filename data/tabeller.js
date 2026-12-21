@@ -17,11 +17,16 @@ export const aldere = [
 export const standardAlderMnd = 36;
 
 // Anslått vekt (kg) per alder i måneder. Brukes når vekt ikke er oppgitt.
+// Gjennomsnittet av medianen for jenter og gutter i Vekststudien i Bergen (vekstkurvene
+// 0–1, 1–5 og 4–19 år, 2021), avlest digitalt fra kurvene i GPT-kontrollen (tabell V3),
+// rundet til nærmeste 0,5 kg under 3 år og hele kg fra 3 år (hka). Ingen validert
+// doseringsvekt: vei barnet når det er mulig. (v1-anslagene lå inntil 11 % under fra 9 år;
+// avvik vektestimat-vekststudien.)
 export const vektEstimat = {
-  0: 3, 1: 4, 2: 5, 3: 6, 4: 7, 5: 7, 6: 8, 7: 8, 8: 9, 9: 9, 10: 9, 11: 10,
-  12: 10, 13: 10, 14: 10, 15: 11, 16: 11, 17: 11, 18: 11,
-  24: 12, 36: 15, 48: 17, 60: 19, 72: 21, 84: 25, 96: 27, 108: 28, 120: 31,
-  132: 34, 144: 38, 156: 42, 168: 48, 180: 54, 192: 60, 204: 63, 216: 65,
+  0: 3.5, 1: 4.5, 2: 5.5, 3: 6, 4: 7, 5: 7.5, 6: 8, 7: 8, 8: 8.5, 9: 9, 10: 9, 11: 9.5,
+  12: 10, 13: 10, 14: 10.5, 15: 10.5, 16: 11, 17: 11, 18: 11,
+  24: 12.5, 36: 15, 48: 17, 60: 19, 72: 21, 84: 24, 96: 28, 108: 31, 120: 34,
+  132: 38, 144: 42, 156: 47, 168: 53, 180: 58, 192: 62, 204: 64, 216: 66,
 };
 
 // Grenser for oppgitt vekt. Utenfor vises ingen verdier.
