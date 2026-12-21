@@ -8,7 +8,7 @@ import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { VERSJON, INNHOLD } from '../app/versjon.js';
-import { beregnInnhold, lagretInnhold } from './innhold.mjs';
+import { beregnInnhold, lagretInnhold, beregnKode, lagretKode } from './innhold.mjs';
 import { lagretTrinn } from '../app/felles.js';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -140,4 +140,17 @@ test('service workeren sletter bare BAABs egne cacher', () => {
   assert.equal(f('pwa-cache'), true);
   assert.equal(f('other-app'), false);
   assert.match(sw, /navn\.filter\(erGammelBaab\)/);
+});
+
+// Service workeren forkaster en installasjon der det nedlastede ikke gir KODE.
+// Kjør dens egen kodeHash på filene i repoet: den skal gi det samme som Node.
+test('service workeren kontrollerer nedlastet kode mot KODE før aktivering', async () => {
+  assert.equal(lagretKode(), beregnKode(), 'KODE er utdatert: kjør node tests/innhold.mjs');
+  const kilde = sw.match(/const HASHFILER = [\s\S]*?\nasync function kodeHash[\s\S]*?\n}/)[0];
+  const kodeHash = new Function('FILER', `${kilde}; return kodeHash;`)(FILER);
+  const cache = { match: async f => new Response(readFileSync(join(ROT, f))) };
+  assert.equal(await kodeHash(cache), beregnKode());
+  const endret = { match: async f => new Response(f === 'data/medikamenter.js' ? 'feil' : readFileSync(join(ROT, f))) };
+  assert.notEqual(await kodeHash(endret), beregnKode());
+  assert.match(sw, /if \(fått !== KODE\) \{\s*await caches\.delete\(CACHE\);\s*throw/);
 });

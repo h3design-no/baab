@@ -8,6 +8,12 @@
 // - Oppdatering: nettleseren sjekker service-worker.js ved hver åpning. Endres
 //   en fil, endres INNHOLD her (node tests/innhold.mjs), og den nye versjonen
 //   installeres i bakgrunnen. Siden som er åpen, får beskjed (app/felles.js).
+// - Kontroll før aktivering: KODE er en hash av kode og data (.js, .css, .json)
+//   slik de skal være. Stemmer ikke det som ble lastet ned (f.eks. filer fra to
+//   utrullinger), forkastes installasjonen, og den forrige versjonen fortsetter.
+//   Nettleseren prøver igjen ved neste sjekk. HTML er ikke med i kontrollen:
+//   Cloudflare kan skrive om HTML (e-postskjuling, skript), og da ville
+//   installasjonen alltid feilet.
 // - Ved aktivering slettes BAABs eldre cacher, også v1s «pwa-cache», men ingen andre.
 //
 // VERSJON og INNHOLD skal være like app/versjon.js, INNHOLD skal stemme med
@@ -15,6 +21,7 @@
 
 const VERSJON = '2.0.0-dev.1';
 const INNHOLD = '038eb886b3ba30aa';
+const KODE = '0b043e36eb7316e4';
 const CACHE = `baab-${VERSJON}-${INNHOLD}`;
 
 const FILER = [
@@ -56,12 +63,32 @@ const FILER = [
   'media/maskable-512x512.png',
 ];
 
+// Samme beregning som tests/innhold.mjs (kodeHash), på det som ligger i cachen.
+const HASHFILER = ['service-worker.js', 'app/versjon.js'];
+async function kodeHash(cache) {
+  const deler = [];
+  const tekst = new TextEncoder();
+  const null0 = new Uint8Array([0]);
+  for (const f of FILER.filter(f => /\.(js|css|json)$/.test(f) && !HASHFILER.includes(f)).sort()) {
+    const svar = await cache.match(f);
+    if (!svar) throw new Error(`${f} mangler i cachen`);
+    deler.push(tekst.encode(f), null0, new Uint8Array(await svar.arrayBuffer()), null0);
+  }
+  const sum = await crypto.subtle.digest('SHA-256', await new Blob(deler).arrayBuffer());
+  return [...new Uint8Array(sum)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(FILER.map(f => new Request(f, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FILER.map(f => new Request(f, { cache: 'reload' })));
+    const fått = await kodeHash(cache);
+    if (fått !== KODE) {
+      await caches.delete(CACHE);
+      throw new Error(`Nedlastet kode stemmer ikke med versjonen (${fått} ≠ ${KODE}); beholder forrige versjon.`);
+    }
+    await self.skipWaiting();
+  })());
 });
 
 // Bare BAABs egne, eldre cacher slettes (v2: baab-…, v1: pwa-cache). Andre
