@@ -455,21 +455,6 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
 .liste li { margin: 0.3rem 0; }
 .kilde { padding-top: 1.5rem; color: var(--dempet); font-size: 0.8rem; }
 
-.sloyfeknapp {
-  display: block;
-  margin: 1rem 0 0.5rem;
-  padding: 1.2rem;
-  border-radius: 0.7rem;
-  background: var(--rod);
-  color: #fff;
-  font-size: 1.5rem;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-}
-.sloyfeknapp:active { background: #d63b38; }
-
 .ingen-verdier { padding: 2rem 1rem; color: #fff; text-align: center; font-size: 1.1rem; }
 
 /* ---------- Dialog ---------- */

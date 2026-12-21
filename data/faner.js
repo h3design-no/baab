@@ -10,7 +10,6 @@
 //                                                   A–Å og gruppe (data/medikamenter.js: grupper)
 //   { type: 'overskrift', tekst }
 //   { type: 'utvikling', tekst? }                    gult «under utvikling»-banner
-//   { type: 'sloyfe' }                               knapp til sløyfeguiden
 //   { type: 'varsel', tittel, tekst }                rød boks
 //   { type: 'merknad', tekst }
 //   { type: 'steg', nr, tekst }                      nummerert steg
@@ -75,7 +74,6 @@ export const faner = [
     navn: 'Stans',
     blokker: [
       { type: 'utvikling', tekst: 'Under utvikling' },
-      { type: 'sloyfe' },
       { type: 'tall', stor: true, rader: ['hlr', 'defibrillering'] },
       { type: 'tabell', overskrift: 'Adrenalin: fra 1. sløyfe ved PEA/asystole eller fra 2. sjokk ved VF/VT', rader: ['adrenalin.stans'] },
       { type: 'tabell', overskrift: 'Amiodaron (Cordarone) etter 2. mislykkede sjokk', rader: ['amiodaron.dose1'] },

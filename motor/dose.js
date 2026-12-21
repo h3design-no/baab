@@ -32,7 +32,7 @@ export function løsRegime(med, regimNavn, pasient) {
 }
 
 // Beregner én medikamentrad. Returnerer både tekstene som vises og tallene
-// bak dem (doseGrunn i μg/μmol, volumMl), slik at sløyfeguiden kan bruke tallene.
+// bak dem (doseGrunn i μg/μmol, volumMl), som testene kontrollerer mot hverandre.
 export function beregnDose(med, regimNavn, pasient) {
   const r = løsRegime(med, regimNavn, pasient);
   const tittel = r.tittel ?? (r.styrke ? `${r.navn} ${r.styrke}` : r.navn);

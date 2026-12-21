@@ -78,7 +78,7 @@ export function hlr() {
   return T.hlr.map(r => ({ tittel: r.tittel, verdi: r.verdi, klasse: 'cpr' }));
 }
 
-// Hele joule, høyst maksJ. Brukes av Stans-fanen og sløyfeguiden.
+// Hele joule, høyst maksJ.
 export function defibrilleringJ(p) {
   const { jPerKg, maksJ } = T.defibrillering;
   return Math.min(Math.round(p.vektKg * jPerKg), maksJ);

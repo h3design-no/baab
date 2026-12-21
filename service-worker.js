@@ -14,24 +14,21 @@
 // filene, og FILER skal liste hver fil som serveres (tests/pwa.test.js).
 
 const VERSJON = '2.0.0-dev.1';
-const INNHOLD = '6a5896a00ee12d84';
+const INNHOLD = '6e6158f80f4f24cd';
 const CACHE = `baab-${VERSJON}-${INNHOLD}`;
 
 const FILER = [
   './',
   'index.html',
-  'sloyfe.html',
   'om.html',
   'kontroll.html',
   'manifest.json',
   'service-worker.js',
   'css/app.css',
-  'css/sloyfe.css',
   'app/felles.js',
   'app/kontroll.js',
   'app/main.js',
   'app/side.js',
-  'app/sloyfe.js',
   'app/versjon.js',
   'app/vis.js',
   'motor/beregninger.js',
@@ -42,7 +39,6 @@ const FILER = [
   'motor/grenser.js',
   'motor/pasient.js',
   'motor/preparater.js',
-  'motor/sloyfe.js',
   'data/faner.js',
   'data/medikamenter.js',
   'data/preparater.js',
@@ -82,7 +78,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
-    // sloyfe.html?alder=… skal treffe sloyfe.html i cachen
+    // index.html?… skal treffe index.html i cachen
     const lagret = await caches.match(req, { cacheName: CACHE, ignoreSearch: true });
     return lagret || fetch(req);
   })());

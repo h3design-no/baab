@@ -159,12 +159,6 @@ function visGrunnlag(rad) {
   d.showModal();
 }
 
-function sloyfeLenke(p) {
-  const q = new URLSearchParams({ alder: String(p.alderMnd), vekt: String(p.vektKg) });
-  if (p.vektAnslått) q.set('anslatt', '1');
-  return `sloyfe.html?${q}`;
-}
-
 function oppdater() {
   const p = lesPasient();
   oppdaterPasientlinje(p);
@@ -183,7 +177,7 @@ function oppdater() {
     return;
   }
   const fane = faner.find(f => f.id === tilstand.fane);
-  innhold.replaceChildren(...visFane(beregnFane(fane, p), { visInfo, visGrunnlag, sloyfeLenke: sloyfeLenke(p), ordning: ordning() }));
+  innhold.replaceChildren(...visFane(beregnFane(fane, p), { visInfo, visGrunnlag, ordning: ordning() }));
 }
 
 function settAlder(indeks) {

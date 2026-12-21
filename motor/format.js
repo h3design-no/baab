@@ -49,15 +49,3 @@ export function volum(ml, { volumDesimaler, dodvolumMl, vektKg }) {
   const vist = [...new Set(ml.map(v => tall(en(v))))];
   return vist.join(' - ') + ' ml';
 }
-
-// Kort mg/ml-visning brukt i sløyfeguiden (uendret fra v1 sloyfe.html):
-// under 1 → 2 desimaler, under 10 → 1 desimal, ellers hele tall.
-export function kortMg(v) {
-  if (v < 1) return tall(v.toFixed(2));
-  if (v < 10) return tall(v.toFixed(1));
-  return String(Math.round(v));
-}
-export function kortMl(v) {
-  if (v < 1) return tall(v.toFixed(2));
-  return tall(v.toFixed(1));
-}

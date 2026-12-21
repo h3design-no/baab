@@ -156,7 +156,7 @@ test('preparater: hvert medikament har ATC-kode og gyldige preparater, og alle f
 });
 
 test('faner: kjente blokktyper og bare tillatte tagger i punktlister', () => {
-  const TYPER = ['tall', 'tabell', 'overskrift', 'utvikling', 'sloyfe', 'varsel', 'merknad', 'steg', 'liste', 'kilde'];
+  const TYPER = ['tall', 'tabell', 'overskrift', 'utvikling', 'varsel', 'merknad', 'steg', 'liste', 'kilde'];
   for (const fane of faner) {
     assert.ok(fane.id && fane.navn, 'fane mangler id eller navn');
     for (const b of fane.blokker) {

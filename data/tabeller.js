@@ -93,8 +93,8 @@ export const hlr = [
 
 export const defibrillering = {
   jPerKg: 4,
-  // Samme tak og hele joule i Stans-fanen og sløyfeguiden (v1 hadde tak bare i
-  // sløyfeguiden, og desimaler i fanen; rettet, avvik defibrillering-tak).
+  // Hele joule og høyst 200 J (v1 hadde tak bare i sløyfeguiden, og desimaler i
+  // Stans-fanen; rettet, avvik defibrillering-tak).
   maksJ: 200,
 };
 

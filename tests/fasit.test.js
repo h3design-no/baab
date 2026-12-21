@@ -4,13 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { V1_ALDERE, v1Faner, v1Slider, v1Sloyfe } from './fasit-v1.js';
+import { V1_ALDERE, v1Faner, v1Slider } from './fasit-v1.js';
 import { avvik } from './avvik.js';
 import { faner } from '../data/faner.js';
 import { aldere } from '../data/tabeller.js';
 import { lagPasient, anslåttVekt } from '../motor/pasient.js';
 import { beregnFane } from '../motor/fane.js';
-import { sloyfeDoser } from '../motor/sloyfe.js';
 
 const FELT = ['title', 'dose', 'dose_volume', 'formula', 'class', 'dialogText'];
 const HELE_KILO = Array.from({ length: 150 }, (_, i) => String(i + 1));
@@ -144,20 +143,6 @@ test('brannfanen: brannprosenter × vekter', () => {
         sammenlign('brann', v1, v2Faner(p).brann, `${mnd} mnd, ${vekt} kg, ${brann} %:`, DESIMALVEKTER.includes(vekt), p);
       }
     }
-  }
-});
-
-test('sløyfeguiden: joule, adrenalin og amiodaron', () => {
-  for (const vekt of [...HELE_KILO, ...DESIMALVEKTER]) {
-    const v1 = v1Sloyfe(Number(vekt));
-    const d = sloyfeDoser(lagPasient({ alderMnd: 36, vekt }));
-    const v2 = {
-      joule: `${d.joule} J`,
-      adrMg: d.adrenalin.mgTekst, adrMl: d.adrenalin.mlTekst,
-      ami1Mg: d.amiodaron1.mgTekst, ami1Ml: d.amiodaron1.mlTekst,
-      ami2Mg: d.amiodaron2.mgTekst, ami2Ml: d.amiodaron2.mlTekst,
-    };
-    assert.deepEqual(v2, v1, `${vekt} kg`);
   }
 });
 

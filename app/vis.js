@@ -101,7 +101,7 @@ function ordnetTabell(b, kontekst) {
     rader);
 }
 
-// Én blokk. kontekst: { visInfo, visGrunnlag, sloyfeLenke, ordning }
+// Én blokk. kontekst: { visInfo, visGrunnlag, ordning }
 export function blokk(b, kontekst) {
   switch (b.type) {
     case 'tall':
@@ -122,8 +122,6 @@ export function blokk(b, kontekst) {
       return h('div', { class: 'overskrift' }, b.tekst);
     case 'utvikling':
       return h('div', { class: 'utvikling' }, b.tekst ?? 'Under utvikling');
-    case 'sloyfe':
-      return h('a', { class: 'sloyfeknapp', href: kontekst.sloyfeLenke }, 'Start sløyfeguide');
     case 'varsel':
       return h('div', { class: 'varsel' }, h('strong', {}, b.tittel), h('span', {}, b.tekst));
     case 'merknad':
