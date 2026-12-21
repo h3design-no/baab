@@ -120,6 +120,13 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'aldersgrense-skrivefeil',
+    felt: ['dose'],
+    forvent: v1 => v1.replace('Nedre aldrsgrense:', 'Nedre aldersgrense:'),
+    grunn: 'Skrivefeil: «Nedre aldrsgrense» → «Nedre aldersgrense».',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

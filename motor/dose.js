@@ -42,7 +42,7 @@ export function beregnDose(med, regimNavn, pasient) {
   if (r.minAlderMnd !== undefined && pasient.alderMnd < r.minAlderMnd) {
     return {
       tittel, klasse: 'default', info: '',
-      dose: 'Nedre aldrsgrense:', volum: `${r.minAlderMnd} måneder`, perKg: '',
+      dose: 'Nedre aldersgrense:', volum: `${r.minAlderMnd} måneder`, perKg: '',
       grunnlag: [`Gis ikke under ${r.minAlderMnd} måneder (pasienten er ${pasient.alderMnd} måneder)`],
       underAldersgrense: true,
     };
