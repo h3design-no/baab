@@ -24,8 +24,8 @@ const oppslag = (liste, p) => `Tabell: ${båndTekst(liste, p)}`;
 
 export function respirasjon(p) {
   return [{
-    tittel: 'RF', navn: 'Respirasjonsfrekvens', verdi: velg(T.respirasjonsfrekvens, p).verdi, klasse: 'blue',
-    grunnlag: ['Normalverdi', oppslag(T.respirasjonsfrekvens, p)],
+    tittel: 'RF', navn: 'Respirasjonsfrekvens', verdi: `${velg(T.respirasjonsfrekvens, p).verdi} /min`, klasse: 'blue',
+    grunnlag: ['Normalverdi, per minutt', oppslag(T.respirasjonsfrekvens, p)],
   }];
 }
 
@@ -34,17 +34,27 @@ export function tidalvolum(p) {
   const fra = rund(p.vektKg * fraMlPerKg);
   const til = rund(p.vektKg * tilMlPerKg);
   return [{
-    tittel: 'TV', navn: 'Tidalvolum', verdi: `${tall(fra)} - ${tall(til)}`, klasse: 'blue',
-    grunnlag: [`${fraMlPerKg}–${tilMlPerKg} ml/kg × ${kg(p)}`],
+    tittel: 'TV', navn: 'Tidalvolum', verdi: `${tall(fra)} - ${tall(til)} ml`, klasse: 'blue',
+    grunnlag: [
+      `${fraMlPerKg}–${tilMlPerKg} ml/kg × ${kg(p)}`,
+      'Regn med idealvekt: ved overvekt blir faktisk vekt for høy',
+    ],
   }];
 }
 
 export function sirkulasjon(p) {
   const { hr, sbt } = velg(T.sirkulasjon, p);
-  const grunnlag = ['Normalverdi', oppslag(T.sirkulasjon, p)];
+  const [lavt] = hypotensjon(p);
   return [
-    { tittel: 'HR', navn: 'Hjertefrekvens', verdi: hr, klasse: 'green', grunnlag },
-    { tittel: 'SBT', navn: 'Systolisk blodtrykk', verdi: sbt, klasse: 'green', grunnlag },
+    { tittel: 'HR', navn: 'Hjertefrekvens', verdi: `${hr} /min`, klasse: 'green', grunnlag: ['Normalverdi, per minutt', oppslag(T.sirkulasjon, p)] },
+    {
+      tittel: 'SBT', navn: 'Systolisk blodtrykk, omtrentlig normalnivå', verdi: `≈ ${sbt} mmHg`, klasse: 'green',
+      grunnlag: [
+        'Omtrentlig normalnivå, ikke en nedre grense',
+        oppslag(T.sirkulasjon, p),
+        `Hypotensjon (NBF): ${lavt.verdi}${/\d$/.test(lavt.verdi) ? ' mmHg' : ''}`,
+      ],
+    },
   ];
 }
 

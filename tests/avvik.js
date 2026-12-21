@@ -396,6 +396,33 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'enheter-normalverdier',
+    tittel: /^(RF|HR)$/,
+    felt: ['dose'],
+    forvent: v1 => `${v1} /min`,
+    grunn: 'Normalverdiene stod uten enhet. RF og HR viser nå «/min», TV «ml» og SBT «≈ … mmHg». SBT er et '
+      + 'omtrentlig normalnivå, ikke en nedre grense: «≈» og forklaringen sier det, og forklaringen viser '
+      + 'hypotensjonsgrensen (NBF, som i Anafylaksi). Forklaringen av TV sier at idealvekt skal brukes. '
+      + 'Tallene er uendret. Funn P1, P2.',
+    status: 'godkjent',
+  },
+  {
+    id: 'enheter-normalverdier-sbt',
+    tittel: /^SBT$/,
+    felt: ['dose'],
+    forvent: v1 => `≈ ${v1} mmHg`,
+    grunn: 'Se enheter-normalverdier.',
+    status: 'godkjent',
+  },
+  {
+    id: 'enheter-normalverdier-tv',
+    tittel: /^TV /,
+    felt: ['dose'],
+    forvent: v1 => `${v1} ml`,
+    grunn: 'Se enheter-normalverdier.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
