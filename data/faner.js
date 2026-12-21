@@ -43,7 +43,7 @@ export const faner = [
           'sugammadex', 'fentanyl', 'alfentanil', 'sufentanil.nasal', 'paracetamol', 'ibuprofen',
           'parekoksib', 'ketorolak', 'diazepam', 'midazolam', 'glykopyrron', 'atropin', 'adrenalin',
           'klonidin', 'klonidin.perOs', 'deksametason', 'ondansetron', 'cefuroxim', 'metronidazol',
-          'cefazolin', 'benpen', 'lidokain', 'bupivakain', 'ropivakain',
+          'cefazolin', 'lidokain', 'bupivakain', 'ropivakain',
         ],
       },
       { type: 'tall', tittel: 'Blodprodukter', rader: ['blodprodukter'] },
@@ -166,7 +166,7 @@ export const faner = [
         type: 'tabell',
         ordnes: true,
         rader: [
-          'adrenalin', 'adrenalinAutoinjektor', 'alfentanil', 'atropin', 'benpen', 'bupivakain', 'calciumglukonat', 'cefazolin',
+          'adrenalin', 'adrenalinAutoinjektor', 'alfentanil', 'atropin', 'bupivakain', 'calciumglukonat', 'cefazolin',
           'cefuroxim', 'cisatrakurium', 'deksametason', 'deksmedetomidin.nasal', 'diazepam', 'fentanyl',
           'fibrinogen', 'glykopyrron', 'hydrokortison', 'ibuprofen', 'ketamin', 'ketamin.nasal', 'klonidin',
           'klonidin.perOs', 'lidokain', 'metronidazol', 'midazolam', 'morfin', 'nacl', 'ondansetron',

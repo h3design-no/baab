@@ -99,12 +99,6 @@ export const medikamenter = {
     regimer: { standard: { dose: '10–20 μg/kg', maks: '1 mg' } },
   },
 
-  benpen: {
-    gruppe: 'Antibiotika',
-    navn: 'Benpen', styrke: '10 mg/ml', info: '',
-    regimer: { standard: { dose: '25 mg/kg', maks: '1200 mg' } },
-  },
-
   bupivakain: {
     gruppe: 'Lokalanestetika',
     navn: 'Bupivakain', styrke: '2,5 mg/ml', klasse: 'local', info: '',

@@ -71,15 +71,6 @@ export const preparater = {
       { navn: 'Atropinsulfat köhler chemie', former: ['injeksjon'], styrker: ['10 mg/ml'] },
     ],
   },
-  benpen: {
-    atc: 'J01CE01',
-    preparater: [
-      { navn: 'Benzylpenicillin Panpharma', former: ['injeksjon'] },
-      { navn: 'Benzylpenicillin VM panpharma SA', former: ['injeksjon'] },
-      { navn: 'Benzylpenicillinnatrium Sandoz', former: ['injeksjon'] },
-      { navn: 'Benzylpenicillinnatrium VM sandoz SA', former: ['injeksjon'] },
-    ],
-  },
   bupivakain: {
     atc: 'N01BB01',
     preparater: [

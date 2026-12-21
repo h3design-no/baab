@@ -290,6 +290,16 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'benpen-fjernet',
+    tittel: /^Benpen /,
+    felt: [],
+    fjernRad: true,
+    forvent: v1 => v1,
+    grunn: 'Benzylpenicillin (25 mg/kg av 10 mg/ml, maks 1,2 g) er fjernet (hka). Kombinasjonen var ikke bekreftet i '
+      + 'en norsk prosedyre, og 10 mg/ml er en sluttfortynning som ikke var merket.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
