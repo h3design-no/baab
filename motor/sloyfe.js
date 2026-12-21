@@ -1,7 +1,6 @@
 // Dosene sløyfeguiden (AHLR) viser, regnet med samme motor og data som fanene.
 
 import { medikamenter } from '../data/medikamenter.js';
-import { defibrillering as D } from '../data/tabeller.js';
 import { beregnDose } from './dose.js';
 import { defibrilleringJ } from './beregninger.js';
 import { kortMg, kortMl } from './format.js';
@@ -18,7 +17,7 @@ function mgOgMl(id, regime, pasient) {
 
 export function sloyfeDoser(pasient) {
   return {
-    joule: defibrilleringJ(pasient, D.maksJSloyfe),
+    joule: defibrilleringJ(pasient),
     adrenalin: mgOgMl('adrenalin', 'stans', pasient),
     amiodaron1: mgOgMl('amiodaron', 'dose1', pasient),
     amiodaron2: mgOgMl('amiodaron', 'dose2', pasient),

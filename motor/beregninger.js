@@ -78,17 +78,17 @@ export function hlr() {
   return T.hlr.map(r => ({ tittel: r.tittel, verdi: r.verdi, klasse: 'cpr' }));
 }
 
-export function defibrilleringJ(p, maksJ) {
-  const j = p.vektKg * T.defibrillering.jPerKg;
-  return maksJ ? Math.min(Math.round(j), maksJ) : rund(j);
+// Hele joule, høyst maksJ. Brukes av Stans-fanen og sløyfeguiden.
+export function defibrilleringJ(p) {
+  const { jPerKg, maksJ } = T.defibrillering;
+  return Math.min(Math.round(p.vektKg * jPerKg), maksJ);
 }
 
 export function defibrillering(p) {
-  const { jPerKg, maksJStansfane } = T.defibrillering;
-  const j = defibrilleringJ(p, maksJStansfane);
+  const { jPerKg, maksJ } = T.defibrillering;
   return [{
-    tittel: 'Defibrillering', verdi: `${tall(j)} J`, klasse: 'cpr green',
-    grunnlag: [`${jPerKg} J/kg × ${kg(p)}`, maksJStansfane ? `Maks ${maksJStansfane} J` : 'Uten øvre grense'],
+    tittel: 'Defibrillering', verdi: `${tall(defibrilleringJ(p))} J`, klasse: 'cpr green',
+    grunnlag: [`${jPerKg} J/kg × ${kg(p)}, avrundet til hele joule`, `Høyst ${maksJ} J`],
   }];
 }
 

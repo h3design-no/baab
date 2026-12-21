@@ -11,6 +11,8 @@ import { beregnDose, løsRegime } from '../motor/dose.js';
 import { beregnFane } from '../motor/fane.js';
 import { tolkMengde, tolkStyrke, TRINN } from '../motor/enheter.js';
 import { lagPasient, tolkTall } from '../motor/pasient.js';
+import { defibrillering } from '../motor/beregninger.js';
+import { sloyfeDoser } from '../motor/sloyfe.js';
 
 // 0,3–10 kg i steg på 0,1, deretter 0,5 til 50 og 1 til 200
 const VEKTER = [];
@@ -133,4 +135,13 @@ test('pasient: tolkning og grenser for vekt og brannskade', () => {
   assert.ok(lagPasient({ alderMnd: 36, brann: '101' }).feil.length);
   assert.equal(lagPasient({ alderMnd: 36, vekt: '150' }).advarsler.length, 1, 'stort avvik fra anslått vekt gir advarsel');
   assert.equal(lagPasient({ alderMnd: 36, vekt: '18' }).advarsler.length, 0);
+});
+
+test('defibrillering: Stans-fanen og sløyfeguiden gir samme hele joule, høyst 200 J', () => {
+  for (let v = 0.5; v <= 150; v = Math.round((v + 0.1) * 10) / 10) {
+    const p = lagPasient({ alderMnd: 36, vekt: String(v) });
+    const j = sloyfeDoser(p).joule;
+    assert.equal(defibrillering(p)[0].verdi, `${j} J`, `${v} kg`);
+    assert.ok(Number.isInteger(j) && j <= 200 && j >= Math.min(200, Math.floor(4 * v)), `${v} kg: ${j} J`);
+  }
 });

@@ -103,6 +103,15 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'defibrillering-tak',
+    tittel: /^Defibrillering/,
+    felt: ['dose'],
+    forvent: v1 => `${Math.min(Math.round(parseFloat(v1)), 200)} J`,
+    grunn: 'Stans-fanen ga 4 J/kg uten øvre grense (53 kg → 212 J) og med desimaler (12,3 kg → 49,2 J), '
+      + 'mens sløyfeguiden stoppet på 200 J og viste hele joule. Nå gir begge hele joule og høyst 200 J.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
