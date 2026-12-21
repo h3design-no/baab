@@ -110,11 +110,12 @@ export const hollidaySegar = [
 ];
 
 // Parkland første døgn: 3 ml/kg/% brannskade, halvparten de første 8 timene.
+// OUS Traumemanualen, Brannskader (Metodebok v2.6, 2026): barn fra 10 %, også over
+// 30 kg; 15 % gjelder voksne. (v1 krevde 15 % over 30 kg; rettet, avvik brann-over-30-kg.)
 export const parkland = {
   mlPerKgPerProsent: 3,
   minsteProsent: 10,          // under dette: ingen spesiell væskebehandling
-  grenseKg: 30,               // over denne vekten:
-  minsteProsentOverGrense: 15, //   ingen spesiell væskebehandling under 15 %
+  grenseKg: 30,               // over denne vekten: Ringer-acetat, basalbehov vanligvis ikke nødvendig
   smaabarnKg: 5,              // ≤ 5 kg: hastighet med én desimal
 };
 

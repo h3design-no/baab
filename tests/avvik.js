@@ -11,7 +11,9 @@
 //                    fra v1-teksten alene (f.eks. flere desimaler); v1 og v2 er normalisert
 //   status: 'til godkjenning' til hka har godkjent endringen, deretter 'godkjent'
 //   fjernRad: true   v1-raden med tittel som matcher, vises ikke lenger i v2
-//   delRad: v1rad → [rader]   v1-raden vises som disse radene i v2 (i v1-form)
+//   delRad: (v1rad, pasient) → [rader] | null   v1-raden vises som disse radene i v2 (i v1-form);
+//                    null: avviket gjelder ikke denne pasienten
+//   faner: [...]     sammen med fjernRad: raden fjernes bare i disse fanene
 //   nyRad: true      raden med tittel som matcher, i fanene i `faner`, fantes ikke i v1
 //
 // Generelt, ikke oppført per rad (se fasit.test.js):
@@ -339,6 +341,26 @@ export const avvik = [
     forvent: v1 => `${Math.min(parseFloat(v1), 400)} ml`,
     grunn: 'Blærevolumet (alder + 1) × 30 ml fortsatte til 18 år (570 ml), men formelen gjelder til 12 år (NBF). '
       + 'Nå høyst 400 ml (hka), som nås ved 12 år og 4 måneder: fra 13 år vises 400 ml. Funn P12.',
+    status: 'godkjent',
+  },
+  {
+    id: 'brann-over-30-kg',
+    tittel: /^$/,
+    felt: [],
+    // Over 30 kg og 10–14 %: v1 viste «Ikke behov», v2 Parkland som ved 15 % (i v1-form).
+    delRad: (v1, p) => {
+      if (!(p.brannOppgitt && p.vektKg > 30 && p.brannPst >= 10 && p.brannPst < 15)) return null;
+      const ml = p.vektKg * 3 * p.brannPst;
+      return [
+        { title: 'Parkland: Ringer-Ac.', dose: `${Math.round(ml * 100) / 100} ml`, class: '' },
+        { title: 'Hastighet: første 8t / neste 16t', dose: `${(ml / 2 / 8).toFixed(0)} ml/t / ${(ml / 2 / 16).toFixed(0)} ml/t` },
+        { title: 'Basalbehov', dose: 'Vanligvis ikke nødvendig' },
+      ];
+    },
+    forvent: v1 => v1,
+    grunn: 'Over 30 kg ga Brann-fanen Parkland først fra 15 % brannskade; ved 10–14 % stod det «Ikke behov for spesiell '
+      + 'væskebehandling». OUS Traumemanualen (Brannskader, Metodebok 2026) gir barn Parkland fra 10 %, også over 30 kg; '
+      + '15 % gjelder voksne (hka: følg OUS). Funn P10.',
     status: 'godkjent',
   },
   {

@@ -67,22 +67,28 @@ function forventetTittel(a) {
 // i v1; medikamentradene skal stå i samme rekkefølge. Radene sorteres derfor på
 // (forventet) tittel før de sammenlignes felt for felt, og rekkefølgen av
 // medikamentradene sjekkes for seg.
-function ordne(fane, v1før, v2alle, hvor) {
+function ordne(fane, v1før, v2alle, hvor, pasient) {
   // Rader som er nye i v2 (avvik med nyRad), er ikke med i sammenligningen.
   const v2rader = v2alle.filter(b => {
     const av = avvik.find(av => av.nyRad && av.faner.includes(fane) && av.tittel.test(String(b.title)));
     if (av) bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1);
     return !av;
   });
+  // delRad kan returnere null: da gjelder ikke avviket for denne pasienten.
   const v1rader = v1før.flatMap(a => {
-    const av = avvik.find(av => av.delRad && av.tittel.test(String(a.title)));
-    if (!av) return [a];
-    bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1);
-    return av.delRad(a);
+    for (const av of avvik.filter(av => av.delRad && av.tittel.test(String(a.title)))) {
+      const deler = av.delRad(a, pasient);
+      if (!deler) continue;
+      bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1);
+      return deler;
+    }
+    return [a];
   });
-  const fjernet = v1rader.filter(a => avvik.some(av => av.fjernRad && av.tittel.test(String(a.title))));
+  // fjernRad gjelder alle faner, eller bare fanene i `faner`.
+  const fjernes = (av, a) => av.fjernRad && (!av.faner || av.faner.includes(fane)) && av.tittel.test(String(a.title));
+  const fjernet = v1rader.filter(a => avvik.some(av => fjernes(av, a)));
   for (const a of fjernet) {
-    const av = avvik.find(av => av.fjernRad && av.tittel.test(String(a.title)));
+    const av = avvik.find(av => fjernes(av, a));
     bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1);
   }
   const v1 = v1rader.filter(a => !fjernet.includes(a));
@@ -95,7 +101,7 @@ function ordne(fane, v1før, v2alle, hvor) {
 }
 
 function sammenlign(fane, v1alle, v2alle, hvor, desimalvekt, pasient) {
-  const [v1rader, v2rader] = ordne(fane, v1alle, v2alle, hvor);
+  const [v1rader, v2rader] = ordne(fane, v1alle, v2alle, hvor, pasient);
   assert.equal(v2rader.length, v1rader.length, `${hvor} ${fane}: antall rader`);
   v1rader.forEach((a, i) => {
     const b = v2rader[i];

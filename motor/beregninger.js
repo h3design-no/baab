@@ -143,10 +143,9 @@ export function brann(p) {
   }
   const ingen = [{
     tittel: '', verdi: 'Ikke behov for spesiell væskebehandling', klasse: '',
-    grunnlag: [`Parkland brukes fra ${k.minsteProsent} % brannskade, over ${k.grenseKg} kg fra ${k.minsteProsentOverGrense} %`],
+    grunnlag: [`Parkland brukes fra ${k.minsteProsent} % brannskade (2.–3. grad)`, 'Under det er i.v. væske vanligvis ikke nødvendig hvis barnet drikker selv'],
   }];
   if (b < k.minsteProsent) return ingen;
-  if (p.vektKg > k.grenseKg && b < k.minsteProsentOverGrense) return ingen;
 
   const parkland = p.vektKg * k.mlPerKgPerProsent * b;
   const første8 = (parkland / 2) / 8;
