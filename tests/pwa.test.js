@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { VERSJON, INNHOLD } from '../app/versjon.js';
 import { beregnInnhold, lagretInnhold } from './innhold.mjs';
+import { lagretTrinn } from '../app/felles.js';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const les = f => readFileSync(join(ROT, f), 'utf8');
@@ -123,3 +124,11 @@ test('ingen rester av v1 (Lit, CDN, Google Fonts)', () => {
   }
 });
 
+
+test('tekststørrelse: første besøk (ingenting lagret) gir standardtrinnet, ikke det minste', () => {
+  assert.equal(lagretTrinn(null), 2);
+  assert.equal(lagretTrinn('0'), 0);
+  assert.equal(lagretTrinn('4'), 4);
+  assert.equal(lagretTrinn('9'), 2);
+  assert.equal(lagretTrinn('x'), 2);
+});

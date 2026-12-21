@@ -28,12 +28,18 @@ function testbanner() {
   document.body.prepend(b);
 }
 
+// Lagret tekststørrelse → trinn. Første besøk gir null, og Number(null) er 0
+// (minste trinn); da, og ved alt annet enn et gyldig trinn, brukes STANDARD.
+export function lagretTrinn(tekst) {
+  const n = tekst === null ? NaN : Number(tekst);
+  return Number.isInteger(n) && n >= 0 && n < TRINN.length ? n : STANDARD;
+}
+
 export function startFelles() {
   testbanner();
   let trinn = STANDARD;
   try {
-    const lagret = Number(localStorage.getItem(NØKKEL));
-    if (Number.isInteger(lagret)) trinn = lagret;
+    trinn = lagretTrinn(localStorage.getItem(NØKKEL));
   } catch { /* privat modus */ }
   trinn = settSkala(trinn);
   document.getElementById('tekst-minus')?.addEventListener('click', () => { trinn = settSkala(trinn - 1); });
