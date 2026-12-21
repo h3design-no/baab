@@ -4,7 +4,7 @@
 // all avrunding fra format.js.
 
 import { tolkMengde, tolkStyrke, TRINN } from './enheter.js';
-import { skaler, intervall, volum, tall } from './format.js';
+import { skaler, intervall, volum, tall, MINSTE_MÅLBARE_ML } from './format.js';
 import { velg, båndTekst } from './grenser.js';
 
 // Felt som kan stå på medikamentet og overstyres i regimet eller i et bånd.
@@ -91,12 +91,14 @@ export function beregnDose(med, regimNavn, pasient) {
   // er skrevet, så fra μ-trinnet til ml), for identiske flyttall.
   let volumMl = null;
   let volumTekst = '';
+  let fortynn = false;
   if (r.styrke !== undefined) {
     const s = tolkStyrke(r.styrke);
     if (s.type !== dose.type) throw new Error(`${r.navn}: styrken «${r.styrke}» passer ikke til dosen «${r.dose}».`);
     volumMl = doseGrunn.map(v => v / s.verdi / 10 ** s.skift);
     const dodvolumMl = r.dodvolum !== undefined ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
     volumTekst = volum(volumMl, { volumDesimaler: r.volumDesimaler, dodvolumMl, vektKg: pasient.vektKg });
+    fortynn = volumMl.some(v => v + dodvolumMl < MINSTE_MÅLBARE_ML);
   }
 
   let perKg = r.etikett || '';
@@ -110,6 +112,7 @@ export function beregnDose(med, regimNavn, pasient) {
     ...(maks ? [`Maks ${r.maks}`] : []),
     ...(r.styrke ? [`Volum = dose ÷ ${r.styrke}`] : []),
     ...(r.dodvolum ? [`+ ${r.dodvolum} dødvolum (nasal)`] : []),
+    ...(fortynn ? ['Under 0,1 ml: vanskelig å måle opp nøyaktig – vurder fortynning'] : []),
     ...r.bånd.map(b => `Dosering for ${b}`),
   ];
 
@@ -117,6 +120,7 @@ export function beregnDose(med, regimNavn, pasient) {
     tittel, klasse, info, grunnlag,
     dose: intervall(doseGrunn.map(v => skaler(v, dose.type, fastTrinn))),
     volum: volumTekst,
+    fortynn,   // et volum under 0,1 ml: vanskelig å måle opp nøyaktig
     perKg,
     doseGrunn, doseType: dose.type, volumMl,
     nåddMaks: Boolean(maks) && doseGrunn.some(v => v === maks.verdier[0]),

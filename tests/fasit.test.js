@@ -101,7 +101,7 @@ function sammenlign(fane, v1alle, v2alle, hvor, desimalvekt, pasient) {
       if (desimalvekt && næreTall(x, y)) { avrunding++; continue; }
       const lik = z => z === y || (flyttallsstøy(z) && !flyttallsstøy(y) && avrundetAv(z, y));
       const av = avvik.find(av => av.felt.includes(felt) && (!av.tittel || av.tittel.test(String(a.title)))
-        && lik(norm(av.forvent(String(a[felt] ?? ''), felt, pasient), felt)));
+        && (av.godta ? av.godta(x, y, felt, pasient) : lik(norm(av.forvent(String(a[felt] ?? ''), felt, pasient), felt))));
       if (av) { bruktAvvik.set(av.id, (bruktAvvik.get(av.id) ?? 0) + 1); continue; }
       assert.fail(`${hvor} ${fane} rad ${i + 1} «${a.title}» felt ${felt}:\n  v1: ${JSON.stringify(a[felt])}\n  v2: ${JSON.stringify(b[felt])}`);
     }

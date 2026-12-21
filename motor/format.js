@@ -45,16 +45,32 @@ function trinnAv(enhet) {
   return liste.indexOf(enhet);
 }
 
+// Volumet som vises, avviker høyst så mye fra det utregnede (relativt) …
+export const VOLUM_AVVIK = 0.05;
+// … og under dette er det vanskelig å måle opp nøyaktig: raden merkes «fortynn».
+export const MINSTE_MÅLBARE_ML = 0.1;
+
 // Volum i ml → '1,5 ml' / '0,2 - 0,9 ml'.
 //   volumDesimaler 0, 1 (standard) eller 2. Barn ≤ 5 kg får én desimal mer, høyst 2.
+//   Gir det et vist tall mer enn VOLUM_AVVIK fra det utregnede, brukes flere
+//   desimaler, høyst 2 (morfin 0,0255 ml: ikke «0», men «0,03»; propofol 1,53 ml:
+//   ikke «2», men «1,5»). Under 0,005 ml står det «< 0,01 ml», aldri «0 ml».
 //   dodvolumMl legges til hvert volum og vises da alltid med 2 desimaler.
 //   Like ender etter avrunding vises som ett tall: '1 ml', ikke '1 - 1 ml'.
 export function volum(ml, { volumDesimaler, dodvolumMl, vektKg }) {
-  let r = volumDesimaler === 0 ? 1 : volumDesimaler === 2 ? 100 : 10;
-  if (vektKg <= 5 && r <= 10) r *= 10;
+  let start = volumDesimaler ?? 1;
+  if (vektKg <= 5 && start <= 1) start += 1;
   const en = dodvolumMl
-    ? v => Math.round((v + dodvolumMl) * 100) / 100
-    : v => Math.round(v * r) / r;
-  const vist = [...new Set(ml.map(v => tall(en(v))))];
+    ? v => tall(Math.round((v + dodvolumMl) * 100) / 100)
+    : v => vistVolum(v, start);
+  const vist = [...new Set(ml.map(en))];
   return vist.join(' - ') + ' ml';
+}
+
+function vistVolum(v, desimaler) {
+  for (let d = desimaler; ; d++) {
+    const f = 10 ** d;
+    const r = Math.round(v * f) / f;
+    if (d >= 2 || Math.abs(r - v) <= VOLUM_AVVIK * v) return r === 0 ? '< 0,01' : tall(r);
+  }
 }

@@ -336,7 +336,7 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
 .rad .hel { white-space: nowrap; }
 .rad .volum { font-weight: 700; font-size: 1.1em; }
 .rad .perkg { opacity: 0.8; }
-.rad .maks {
+.rad .maks, .rad .fortynn {
   margin-right: 0.3em;
   padding: 0 0.25em;
   border: 1px solid currentColor;
@@ -346,6 +346,7 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
   vertical-align: 0.15em;
   opacity: 0.85;
 }
+.rad .fortynn { border-color: #ffb74d; color: #ffb74d; opacity: 1; }
 
 @container (min-width: 26.5em) {
   .rader { grid-template-columns: minmax(9em, 1fr) repeat(3, auto); column-gap: 0.6rem; }

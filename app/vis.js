@@ -38,7 +38,9 @@ function medikamentrad(rad, visInfo, treffNavn) {
     h('button', { type: 'button', class: 'navn', onclick: () => visInfo(rad) }, h('span', {}, rad.tittel),
       treffNavn ? h('small', { class: 'treff-navn' }, treffNavn) : null),
     h('div', { class: 'dose' }, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null, verdi(rad.dose)),
-    h('div', { class: 'volum' }, verdi(rad.volum)),
+    h('div', { class: 'volum' },
+      rad.fortynn ? h('span', { class: 'fortynn', title: 'Under 0,1 ml: vanskelig å måle opp nøyaktig – vurder fortynning' }, 'fortynn') : null,
+      verdi(rad.volum)),
     // En instruksjon («+ 4 ml NaCl») vises alltid; dose per kg kan skjules (bryteren «per kg»).
     h('div', { class: rad.instruks ? 'instruks' : 'perkg' }, verdi(rad.perKg)));
 }

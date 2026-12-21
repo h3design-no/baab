@@ -7,6 +7,8 @@
 //
 //   felt: title | dose | dose_volume | formula | class | dialogText
 //   forvent(v1tekst, felt, pasient): pasienten (vektKg, alderMnd) for avvik som avhenger av den
+//   godta(v1, v2, felt, pasient): i stedet for forvent, for avvik som ikke kan regnes ut
+//                    fra v1-teksten alene (f.eks. flere desimaler); v1 og v2 er normalisert
 //   status: 'til godkjenning' til hka har godkjent endringen, deretter 'godkjent'
 //   fjernRad: true   v1-raden med tittel som matcher, vises ikke lenger i v2
 //   delRad: v1rad → [rader]   v1-raden vises som disse radene i v2 (i v1-form)
@@ -165,6 +167,29 @@ export const avvik = [
     forvent: (v1, felt, p) => (p.brannOppgitt ? v1 : 'Oppgi brannskade i % (2.–3. grad) for å beregne'),
     grunn: 'Med tomt brannfelt viste Brann-fanen «Ikke behov for spesiell væskebehandling», som om arealet var 0 %. '
       + 'Nå står det «Oppgi brannskade i % (2.–3. grad) for å beregne». Oppgitt 0 % gir fortsatt «Ikke behov».',
+    status: 'godkjent',
+  },
+  {
+    id: 'volum-presisjon',
+    felt: ['dose_volume'],
+    // v2 har flere desimaler enn v1 og samme verdi innenfor avrundingen av begge,
+    // eller «< 0.01» der v1 viste 0.
+    godta: (v1, v2) => {
+      const deler = s => (s.match(/^(.*) ml$/)?.[1] ?? '').split(' - ');
+      let a = deler(v1);
+      const b = deler(v2);
+      if (a.length === 2 && b.length === 1 && a[0] === a[1]) a = [a[0]];
+      if (a.length !== b.length) return false;
+      const des = t => (t.split('.')[1] ?? '').length;
+      return b.every((t, i) => t === a[i] || (t === '< 0.01'
+        ? Number(a[i]) === 0
+        : des(t) > des(a[i]) && Math.abs(Number(t) - Number(a[i])) <= 0.5 * 10 ** -des(a[i]) + 0.5 * 10 ** -des(t) + 1e-9));
+    },
+    grunn: 'Volumet ble avrundet til et fast antall desimaler, også når det viste tallet ble langt fra det utregnede: '
+      + 'morfin ved 5,1 kg «0 - 0,1 ml» (utregnet 0,0255–0,051 ml), adrenalin i.m. ved 0,3 kg «0 ml», propofol ved '
+      + '5,1 kg «2 - 3 ml» (1,53–2,55 ml), Robinul-Neostigmin ved 12 kg «0,2 ml» (0,24 ml). Nå får volumet flere '
+      + 'desimaler (høyst 2) når avviket ellers ville vært over 5 %, «< 0,01 ml» i stedet for 0, og raden merkes '
+      + '«fortynn» når et volum er under 0,1 ml. Funn K1, K2.',
     status: 'godkjent',
   },
   {

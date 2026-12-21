@@ -56,17 +56,21 @@ test('medikamenter: dose, maks, volum og visning henger sammen', () => {
             rad.volumMl.forEach((ml, i) => {
               assert.ok(nær(ml * s.verdi * 10 ** s.skift, rad.doseGrunn[i]), `${hvor}: volum × styrke ≠ dose`);
             });
-            // Vist volum ligger innenfor avrundingen av det utregnede (pluss dødvolum)
+            // Vist volum: høyst 5 % fra det utregnede (pluss dødvolum), eller så nær som
+            // 2 desimaler kan vise det. Aldri 0 for en dose over 0. Under 0,1 ml: «fortynn».
             const dv = r.dodvolum ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
-            const vist = tallI(rad.volum);
+            const deler = rad.volum.replace(/ ml$/, '').split(' - ');
             // To like ender vises som ett tall (se intervall og volum i motor/format.js).
-            assert.ok(vist.length === rad.volumMl.length || vist.length === 1, `${hvor}: antall volum`);
-            rad.volumMl.forEach((_, i) => {
-              const v = vist[Math.min(i, vist.length - 1)];
-              assert.ok(Math.abs(v - (rad.volumMl[i] + dv)) <= 0.5 + 1e-9, `${hvor}: vist volum ${v} langt fra ${rad.volumMl[i] + dv}`);
-              const presisjon = Math.abs(v - (rad.volumMl[i] + dv));
-              assert.ok(presisjon <= 0.05 + 1e-9 || rad.volumMl[i] >= 1, `${hvor}: små volum skal ha minst én desimal (${v} for ${rad.volumMl[i]})`);
+            assert.ok(deler.length === rad.volumMl.length || deler.length === 1, `${hvor}: antall volum`);
+            rad.volumMl.forEach((ml, i) => {
+              const tekst = deler[Math.min(i, deler.length - 1)];
+              const rå = ml + dv;
+              if (tekst === '< 0,01') { assert.ok(rå < 0.005, `${hvor}: «< 0,01» for ${rå}`); return; }
+              const v = Number(tekst.replace(',', '.'));
+              assert.ok(v > 0, `${hvor}: vist volum ${tekst}`);
+              assert.ok(Math.abs(v - rå) <= Math.max(0.05 * rå, 0.005) + 1e-9, `${hvor}: vist volum ${v} for ${rå}`);
             });
+            assert.equal(rad.fortynn, rad.volumMl.some(ml => ml + dv < 0.1), `${hvor}: fortynn`);
           }
 
           // Vist dose ligger innenfor avrundingen (2 desimaler i vist enhet)
