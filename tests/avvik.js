@@ -252,6 +252,15 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'bupivakain-maksdose',
+    tittel: /^Bupivakain /,
+    felt: ['dose', 'dose_volume', 'formula'],
+    godta: (v1, v2, felt) => (felt === 'formula' ? v2 === `maks ${v1}` : medTak(v1, v2, felt, 150, 60)),
+    grunn: '2,5 mg/kg ble vist som en dose uten tak. Det er maksdosen (hka): raden viser «maks» foran dosen og '
+      + '«maks 2,5 mg/kg», og har voksentaket 150 mg (60 ml), som nås ved 60 kg. Under 60 kg er tallene uendret.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

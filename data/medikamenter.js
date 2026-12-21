@@ -20,6 +20,8 @@
 //   styrke          '10 mg/ml'. Et regime kan ha egen styrke (f.eks. adrenalin til stans).
 //   navn, klasse, info   overstyrer medikamentets.
 //   tittel          vises i stedet for «navn styrke» (f.eks. kombinasjonspreparater).
+//   bareMaks        true: dosen er maksdosen, ikke en anbefalt dose (lokalanestetika).
+//                   Raden viser «maks» foran dosen og «maks 2,5 mg/kg».
 //   merknad         kort advarsel under navnet på raden og øverst i dialogen,
 //                   f.eks. 'Ikke > 24 t etter brannskaden (hyperkalemi)'.
 //   form            legemiddelformen som trekkes opp (standard 'injeksjon'; nasal bruker også
@@ -106,7 +108,8 @@ export const medikamenter = {
   bupivakain: {
     gruppe: 'Lokalanestetika',
     navn: 'Bupivakain', styrke: '2,5 mg/ml', klasse: 'local', info: '',
-    regimer: { standard: { dose: '2,5 mg/kg' } },
+    // Maksdose, ikke anbefalt dose; voksentak 150 mg (hka).
+    regimer: { standard: { dose: '2,5 mg/kg', maks: '150 mg', bareMaks: true } },
   },
 
   calciumglukonat: {

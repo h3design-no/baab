@@ -45,7 +45,10 @@ function medikamentrad(rad, visInfo, treff) {
     h('button', { type: 'button', class: 'navn', onclick: () => visInfo(rad) }, h('span', {}, rad.tittel),
       rad.merknad ? h('small', { class: 'merknad' }, rad.merknad) : null,
       treff ? treffTekst(treff) : null),
-    h('div', { class: 'dose' }, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null, verdi(rad.dose)),
+    h('div', { class: 'dose' },
+      rad.bareMaks ? h('span', { class: 'maks', title: 'Maksdose (høyeste dose), ikke en anbefalt dose' }, 'maks')
+        : rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null,
+      verdi(rad.dose)),
     h('div', { class: 'volum' },
       rad.fortynn ? h('span', { class: 'fortynn', title: 'Under 0,1 ml: vanskelig å måle opp nøyaktig – vurder fortynning' }, 'fortynn') : null,
       verdi(rad.volum)),

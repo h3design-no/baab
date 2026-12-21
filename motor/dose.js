@@ -10,7 +10,7 @@ import { velg, båndTekst } from './grenser.js';
 // Felt som kan stå på medikamentet og overstyres i regimet eller i et bånd.
 export const FELT = [
   'navn', 'styrke', 'klasse', 'info', 'kilde', 'dose', 'maks', 'minAlderMnd',
-  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'form', 'merknad',
+  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'form', 'merknad', 'bareMaks',
 ];
 
 // Slår sammen medikament → regime → alders-/vektbånd til ett sett felt.
@@ -51,6 +51,7 @@ function sjekkFelt(r) {
   if (r.minAlderMnd !== undefined && !(Number.isInteger(r.minAlderMnd) && r.minAlderMnd >= 0)) {
     throw new Error(`${r.navn}: minAlderMnd må være et helt antall måneder (tall), ikke ${JSON.stringify(r.minAlderMnd)}.`);
   }
+  if (r.bareMaks !== undefined && r.bareMaks !== true) throw new Error(`${r.navn}: bareMaks må være true eller utelates.`);
   if (r.volumDesimaler !== undefined && ![0, 1, 2].includes(r.volumDesimaler)) {
     throw new Error(`${r.navn}: volumDesimaler må være 0, 1 eller 2.`);
   }
@@ -105,17 +106,19 @@ export function beregnDose(med, regimNavn, pasient) {
   let perKg = r.etikett || '';
   if (!r.etikett && dose.perKg) {
     perKg = intervall(dose.verdier.map(v => skaler(v, dose.type, fastTrinn))) + '/kg';
+    if (r.bareMaks) perKg = `maks ${perKg}`;
   }
 
   // Grunnlaget for tallene, vist i infodialogen.
   const grunnlag = [
-    dose.perKg ? `Dose ${r.dose} × ${tall(pasient.vektKg)} kg` : `Fast dose ${r.dose}`,
+    r.bareMaks ? 'Dosen er maksdosen (høyeste dose), ikke en anbefalt dose' : null,
+    dose.perKg ? `${r.bareMaks ? 'Maksdose' : 'Dose'} ${r.dose} × ${tall(pasient.vektKg)} kg` : `Fast dose ${r.dose}`,
     ...(maks ? [`Maks ${r.maks}`] : []),
     ...(r.styrke ? [`Volum = dose ÷ ${r.styrke}`] : []),
     ...(r.dodvolum ? [`+ ${r.dodvolum} dødvolum (nasal)`] : []),
     ...(fortynn ? ['Under 0,1 ml: vanskelig å måle opp nøyaktig – vurder fortynning'] : []),
     ...r.bånd.map(b => `Dosering for ${b}`),
-  ];
+  ].filter(Boolean);
 
   return {
     tittel, klasse, info, grunnlag,
@@ -126,6 +129,7 @@ export function beregnDose(med, regimNavn, pasient) {
     perKg,
     doseGrunn, doseType: dose.type, volumMl,
     nåddMaks: Boolean(maks) && doseGrunn.some(v => v === maks.verdier[0]),
+    bareMaks: Boolean(r.bareMaks),   // dosen er en øvre grense (lokalanestetika), ikke en anbefalt dose
   };
 }
 
