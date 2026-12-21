@@ -227,7 +227,12 @@ export const medikamenter = {
     gruppe: 'Hypnotika og sedativa',
     navn: 'Klonidin',
     regimer: {
-      standard: { styrke: '0,015 mg/ml', dose: '1 μg/kg', maks: '75 μg', info: '' },
+      // Fortynning: preparatene er 150 μg/ml (hka: merk at raden regner med fortynnet).
+      standard: {
+        styrke: '0,015 mg/ml', dose: '1 μg/kg', maks: '75 μg',
+        merknad: 'Fortynnet: 1 ml 150 μg/ml + 9 ml NaCl 9 mg/ml',
+        info: 'Volumet gjelder klonidin fortynnet til 15 μg/ml: 1 ml klonidin 150 μg/ml (Catapresan, Clotaxip …) blandes med 9 ml NaCl 9 mg/ml. Ufortynnet 150 μg/ml er samme dose bare en tidel av volumet.',
+      },
       perOs: {
         navn: 'Klonidin (per os)', form: 'mikstur', styrke: '0,02 mg/ml', dose: '3–5 μg/kg', maks: '200 μg',
         info: 'Klonidin mikstur: gis 45 minutter preoperativt opptil 5 mikrog/kg ved uttalt angst, ADHD eller autisme',

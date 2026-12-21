@@ -216,6 +216,17 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'klonidin-fortynnet',
+    tittel: /^Klonidin 0\.015 mg\/ml$/,
+    felt: ['dialogText'],
+    forvent: () => 'Volumet gjelder klonidin fortynnet til 15 μg/ml: 1 ml klonidin 150 μg/ml (Catapresan, Clotaxip …) '
+      + 'blandes med 9 ml NaCl 9 mg/ml. Ufortynnet 150 μg/ml er samme dose bare en tidel av volumet.',
+    grunn: 'Raden regner med klonidin 15 μg/ml, mens preparatene er 150 μg/ml. Raden har nå merknaden «Fortynnet: '
+      + '1 ml 150 μg/ml + 9 ml NaCl 9 mg/ml», og dialogen forklarer fortynningen (plassholderen «test» er erstattet). '
+      + 'Dosen og volumet er uendret.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
