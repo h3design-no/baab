@@ -46,7 +46,7 @@ export const avvik = [
       + 'dessuten «Tube størrelse» → «Tube») '
       + 'og vises i stedet som grunnlag ved trykk eller hover på verdien, sammen med pasientens tall og '
       + 'hvilket alders-/vektbånd et oppslag traff. Verdiene er uendret.',
-    status: 'til godkjenning',
+    status: 'godkjent',
   },
   {
     id: 'holliday-segar-rad',
@@ -56,7 +56,7 @@ export const avvik = [
     forvent: v1 => v1,
     grunn: 'Raden «Basalt væskebehov: Holliday & Segar :» var bare en ledetekst, ikke en verdi. '
       + 'Holliday & Segar står nå i grunnlaget for basalbehovet.',
-    status: 'til godkjenning',
+    status: 'godkjent',
   },
   {
     id: 'calcium-enhet',
@@ -65,7 +65,7 @@ export const avvik = [
     forvent: (v1, felt) => (felt === 'formula' ? masseTilMmol(v1.replace('/kg', ''), '/kg') : masseTilMmol(v1)),
     grunn: 'v1 viste dosen av calciumglukonat (0,1 mmol/kg) med masseenhet: «500 μg» og «100 μg/kg» '
       + 'for en dose på 0,5 mmol. Volumet var riktig. v2 viser mmol.',
-    status: 'til godkjenning',
+    status: 'godkjent',
   },
   {
     id: 'nacl-enhet',
@@ -74,7 +74,7 @@ export const avvik = [
     forvent: v1 => v1.replace(/ ml(\/kg)?$/, ' mmol$1'),
     grunn: 'v1 viste dosen av NaCl 1 mmol/ml som volum («20 ml», «2 ml/kg»). Med styrke 1 mmol/ml '
       + 'er tallet det samme, men dosen er stoffmengde: v2 viser «20 mmol» og «2 mmol/kg». Volumkolonnen er uendret.',
-    status: 'til godkjenning',
+    status: 'godkjent',
   },
   {
     id: 'plassholder-info',
@@ -82,7 +82,7 @@ export const avvik = [
     forvent: v1 => (/^(test|test<h3>test<\/h3>|Adrenalin dialog text)$/.test(v1) ? '' : v1),
     grunn: 'Plassholdertekster («test», «Adrenalin dialog text») er fjernet. Dialogen viser at '
       + 'informasjon mangler, og kontroll.html lister medikamentene som mangler tekst.',
-    status: 'til godkjenning',
+    status: 'godkjent',
   },
   {
     id: 'blod-som-figurer',
@@ -100,14 +100,14 @@ export const avvik = [
       + 'og per kg. Nå er de en egen boks med tre verdier (SAG, Plasma, TBC), og MTP står over '
       + 'medikamenttabellen i Akutt i stedet for først i den. Over grensen står «5 enheter» for «5 SAG». '
       + 'Tallene er uendret.',
-    status: 'til godkjenning',
+    status: 'godkjent',
   },
   {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
     grunn: 'Alderen vises som «1 måned» i stedet for «1 måneder». Bare visning; ikke del av radene.',
-    status: 'til godkjenning',
+    status: 'godkjent',
     brukesIkkeAvRader: true,
   },
 ];
