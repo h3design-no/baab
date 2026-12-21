@@ -178,8 +178,8 @@ export function brann(p) {
 
 export function diurese(p) {
   const { mlPerKgT } = velg(T.urinproduksjon, p);
-  const { mlPerÅr, tilleggMl } = T.blaerevolum;
-  const blære = Math.round(år(p) * mlPerÅr + tilleggMl);
+  const { mlPerÅr, tilleggMl, maksMl } = T.blaerevolum;
+  const blære = Math.min(Math.round(år(p) * mlPerÅr + tilleggMl), maksMl);
   return [
     {
       tittel: 'Urinproduksjon', verdi: `${tall(rund(p.vektKg * mlPerKgT))} ml/t`, klasse: 'yellow',
@@ -187,7 +187,7 @@ export function diurese(p) {
     },
     {
       tittel: 'Blærevolum', verdi: `${blære} ml`, klasse: 'yellow',
-      grunnlag: [`Alder i år × ${mlPerÅr} + ${tilleggMl} ml = ${tall(rund(år(p)))} × ${mlPerÅr} + ${tilleggMl}`, 'Rundet til hele ml'],
+      grunnlag: [`Alder i år × ${mlPerÅr} + ${tilleggMl} ml = ${tall(rund(år(p)))} × ${mlPerÅr} + ${tilleggMl}`, `Rundet til hele ml, høyst ${maksMl} ml`],
     },
     { tittel: 'Kateterstørrelse', navn: 'Urinkateter, størrelse', verdi: `${velg(T.kateter, p).fr} fr`, klasse: 'yellow', grunnlag: [oppslag(T.kateter, p)] },
   ];

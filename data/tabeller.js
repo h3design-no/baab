@@ -127,8 +127,9 @@ export const urinproduksjon = [
   { mlPerKgT: 0.5 },
 ];
 
-// Blærevolum (ml) = alder i år × 30 + 30, rundet til hele ml.
-export const blaerevolum = { mlPerÅr: 30, tilleggMl: 30 };
+// Blærevolum (ml) = alder i år × 30 + 30, rundet til hele ml, høyst 400 ml.
+// Formelen gjelder til 12 år (NBF); taket nås ved 12 år og 4 måneder (hka).
+export const blaerevolum = { mlPerÅr: 30, tilleggMl: 30, maksMl: 400 };
 
 export const kateter = [
   { underÅr: 0.5, fr: '6' },

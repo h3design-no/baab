@@ -333,6 +333,15 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'blaerevolum-tak',
+    tittel: /^Blærevolum$/,
+    felt: ['dose'],
+    forvent: v1 => `${Math.min(parseFloat(v1), 400)} ml`,
+    grunn: 'Blærevolumet (alder + 1) × 30 ml fortsatte til 18 år (570 ml), men formelen gjelder til 12 år (NBF). '
+      + 'Nå høyst 400 ml (hka), som nås ved 12 år og 4 måneder: fra 13 år vises 400 ml. Funn P12.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
