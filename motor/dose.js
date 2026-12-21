@@ -97,7 +97,8 @@ export function beregnDose(med, regimNavn, pasient) {
     if (s.type !== dose.type) throw new Error(`${r.navn}: styrken «${r.styrke}» passer ikke til dosen «${r.dose}».`);
     volumMl = doseGrunn.map(v => v / s.verdi / 10 ** s.skift);
     const dodvolumMl = r.dodvolum !== undefined ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
-    volumTekst = volum(volumMl, { volumDesimaler: r.volumDesimaler, dodvolumMl, vektKg: pasient.vektKg });
+    const tak = doseGrunn.map(v => Boolean(maks) && v === maks.verdier[0]);
+    volumTekst = volum(volumMl, { volumDesimaler: r.volumDesimaler, dodvolumMl, vektKg: pasient.vektKg, tak });
     fortynn = volumMl.some(v => v + dodvolumMl < MINSTE_MÅLBARE_ML);
   }
 

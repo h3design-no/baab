@@ -55,22 +55,24 @@ export const MINSTE_MÅLBARE_ML = 0.1;
 //   Gir det et vist tall mer enn VOLUM_AVVIK fra det utregnede, brukes flere
 //   desimaler, høyst 2 (morfin 0,0255 ml: ikke «0», men «0,03»; propofol 1,53 ml:
 //   ikke «2», men «1,5»). Under 0,005 ml står det «< 0,01 ml», aldri «0 ml».
+//   tak[i]: enden er maksdosen. Da rundes volumet ned, så det viste volumet aldri
+//   gir mer enn maksdosen (ibuprofen 400 mg av 6 mg/ml: 66,6 ml, ikke 66,7).
 //   dodvolumMl legges til hvert volum og vises da alltid med 2 desimaler.
 //   Like ender etter avrunding vises som ett tall: '1 ml', ikke '1 - 1 ml'.
-export function volum(ml, { volumDesimaler, dodvolumMl, vektKg }) {
+export function volum(ml, { volumDesimaler, dodvolumMl, vektKg, tak = [] }) {
   let start = volumDesimaler ?? 1;
   if (vektKg <= 5 && start <= 1) start += 1;
   const en = dodvolumMl
     ? v => tall(Math.round((v + dodvolumMl) * 100) / 100)
-    : v => vistVolum(v, start);
+    : (v, i) => vistVolum(v, start, tak[i]);
   const vist = [...new Set(ml.map(en))];
   return vist.join(' - ') + ' ml';
 }
 
-function vistVolum(v, desimaler) {
+function vistVolum(v, desimaler, nedover) {
   for (let d = desimaler; ; d++) {
     const f = 10 ** d;
-    const r = Math.round(v * f) / f;
+    const r = (nedover ? Math.floor(v * f + 1e-9) : Math.round(v * f)) / f;
     if (d >= 2 || Math.abs(r - v) <= VOLUM_AVVIK * v) return r === 0 ? '< 0,01' : tall(r);
   }
 }

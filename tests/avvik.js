@@ -193,6 +193,17 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'volum-under-tak',
+    tittel: /^Ibuprofen /,
+    felt: ['dose_volume'],
+    // (begge ender ved maks: «66.7 - 66.7 ml» → «66.6 ml», som i like-ender)
+    forvent: v1 => v1.replace(/\b66\.7\b/g, '66.6').replace(/^(\S+) - \1 /, '$1 '),
+    grunn: 'Ved maksdosen rundes volumet ned, så det viste volumet ikke gir mer enn maks: ibuprofen 400 mg av 6 mg/ml '
+      + 'er 66,67 ml, og 66,7 ml ville gitt 400,2 mg. v2 viser 66,6 ml. Ingen andre maksdoser gir et volum som '
+      + 'rundes opp. Funn K4.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

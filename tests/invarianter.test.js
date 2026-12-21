@@ -69,6 +69,8 @@ test('medikamenter: dose, maks, volum og visning henger sammen', () => {
               const v = Number(tekst.replace(',', '.'));
               assert.ok(v > 0, `${hvor}: vist volum ${tekst}`);
               assert.ok(Math.abs(v - rå) <= Math.max(0.05 * rå, 0.005) + 1e-9, `${hvor}: vist volum ${v} for ${rå}`);
+              // Ved maksdosen gir det viste volumet aldri mer enn maks.
+              if (rad.doseGrunn[i] === maks) assert.ok((v - dv) * s.verdi * 10 ** s.skift <= maks * (1 + 1e-9), `${hvor}: ${v} ml gir mer enn maks`);
             });
             assert.equal(rad.fortynn, rad.volumMl.some(ml => ml + dv < 0.1), `${hvor}: fortynn`);
           }
