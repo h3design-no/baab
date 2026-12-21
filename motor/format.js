@@ -32,8 +32,17 @@ export function intervall(deler) {
   const [a, b] = deler;
   if (!b || (a.enhet === b.enhet && a.num === b.num)) return `${tall(a.num)} ${a.enhet}`;
   if (a.enhet === b.enhet) return `${tall(a.num)} - ${tall(b.num)} ${b.enhet}`;
-  // Ulike trinn (f.eks. 700 μg og 1 mg): det laveste vises i det høyestes trinn.
-  return `${tall(a.num / 1000)} - ${tall(b.num)} ${b.enhet}`;
+  // Ulike trinn (f.eks. 700 μg og 1 mg): det laveste vises i det høyestes trinn,
+  // så mange trinn ned som skal til (μg → g er to), uten flyttallsstøy
+  // (256,4 mg → 0,2564 g, ikke 0,25639999999999996 g).
+  const k = trinnAv(b.enhet) - trinnAv(a.enhet);
+  return `${tall(parseFloat((a.num / 1000 ** k).toFixed(6)))} - ${tall(b.num)} ${b.enhet}`;
+}
+
+function trinnAv(enhet) {
+  const liste = Object.values(TRINN).find(l => l.includes(enhet));
+  if (!liste) throw new Error(`Ukjent enhet «${enhet}»`);
+  return liste.indexOf(enhet);
 }
 
 // Volum i ml → '1,5 ml' / '0,2 - 0,9 ml'.

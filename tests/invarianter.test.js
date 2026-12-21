@@ -11,6 +11,7 @@ import { beregnDose, løsRegime } from '../motor/dose.js';
 import { beregnFane } from '../motor/fane.js';
 import { tolkMengde, tolkStyrke, TRINN } from '../motor/enheter.js';
 import { lagPasient, tolkTall } from '../motor/pasient.js';
+import { intervall } from '../motor/format.js';
 import { defibrillering, defibrilleringJ } from '../motor/beregninger.js';
 
 // 0,3–10 kg i steg på 0,1, deretter 0,5 til 50 og 1 til 200
@@ -18,6 +19,8 @@ const VEKTER = [];
 for (let v = 3; v <= 100; v++) VEKTER.push(v / 10);
 for (let v = 21; v <= 100; v++) VEKTER.push(v / 2);
 for (let v = 51; v <= 200; v++) VEKTER.push(v);
+// Desimalvekter der enhetsskiftet μg → mg → g ga flyttallsstøy (sugammadex, lidokain)
+VEKTER.push(64.1, 66.7, 99.9, 142.9, 187.3);
 
 const nær = (a, b, rel = 1e-9) => Math.abs(a - b) <= rel * Math.max(1, Math.abs(a), Math.abs(b));
 const tallI = s => (s.replace(/,/g, '.').match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -32,7 +35,7 @@ test('medikamenter: dose, maks, volum og visning henger sammen', () => {
           const rad = beregnDose(med, rn, p);
           const hvor = `${id}.${rn} ${alderMnd} mnd ${vektKg} kg`;
           for (const tekst of [rad.tittel, rad.dose, rad.volum, rad.perKg, ...(rad.grunnlag ?? [])]) {
-            assert.doesNotMatch(String(tekst), /NaN|undefined|Infinity|null/, hvor);
+            assert.doesNotMatch(String(tekst), /NaN|undefined|Infinity|null|\d[.,]\d{6,}/, hvor);
           }
           if (rad.underAldersgrense) continue;
           const r = løsRegime(med, rn, p);
@@ -147,4 +150,11 @@ test('defibrillering: hele joule, høyst 200 J', () => {
     assert.equal(defibrillering(p)[0].verdi, `${j} J`, `${v} kg`);
     assert.ok(Number.isInteger(j) && j <= 200 && j >= Math.min(200, Math.floor(4 * v)), `${v} kg: ${j} J`);
   }
+});
+
+test('format: intervall med ulike enheter viser det laveste i det høyestes enhet', () => {
+  assert.equal(intervall([{ num: 700, enhet: 'μg' }, { num: 1, enhet: 'mg' }]), '0,7 - 1 mg');
+  assert.equal(intervall([{ num: 256.4, enhet: 'mg' }, { num: 1.03, enhet: 'g' }]), '0,2564 - 1,03 g');
+  assert.equal(intervall([{ num: 1, enhet: 'μg' }, { num: 1, enhet: 'g' }]), '0,000001 - 1 g');
+  assert.equal(intervall([{ num: 400, enhet: 'mg' }, { num: 400, enhet: 'mg' }]), '400 mg');
 });
