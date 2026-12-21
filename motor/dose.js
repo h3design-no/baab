@@ -10,7 +10,7 @@ import { velg, båndTekst } from './grenser.js';
 // Felt som kan stå på medikamentet og overstyres i regimet eller i et bånd.
 export const FELT = [
   'navn', 'styrke', 'klasse', 'info', 'kilde', 'dose', 'maks', 'minAlderMnd',
-  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'form',
+  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'form', 'merknad',
 ];
 
 // Slår sammen medikament → regime → alders-/vektbånd til ett sett felt.
@@ -37,7 +37,7 @@ export function løsRegime(med, regimNavn, pasient) {
 //   dodvolum '0,1 ml/kg' eller '0,1–0,9 ml' ville gitt første tall,
 //   minAlderMnd '6 mnd' ville aldri sperret (sammenligning med tekst).
 function sjekkFelt(r) {
-  for (const f of ['dose', 'maks', 'styrke', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'navn']) {
+  for (const f of ['dose', 'maks', 'styrke', 'dodvolum', 'visEnhet', 'etikett', 'tittel', 'navn', 'merknad']) {
     if (r[f] !== undefined && (typeof r[f] !== 'string' || !r[f].trim())) {
       throw new Error(`${r.navn}: ${f} må være tekst og ikke tom (${JSON.stringify(r[f])}); fjern feltet i stedet.`);
     }
@@ -119,6 +119,7 @@ export function beregnDose(med, regimNavn, pasient) {
 
   return {
     tittel, klasse, info, grunnlag,
+    merknad: r.merknad ?? '',
     dose: intervall(doseGrunn.map(v => skaler(v, dose.type, fastTrinn))),
     volum: volumTekst,
     fortynn,   // et volum under 0,1 ml: vanskelig å måle opp nøyaktig

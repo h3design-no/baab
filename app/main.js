@@ -132,7 +132,8 @@ function visInfo(rad) {
   const info = h('div', {});
   if (rad.info) info.innerHTML = rad.info;   // betrodd tekst fra data/ (hviteliste testet)
   else info.append(h('span', { class: 'mangler' }, 'Ingen informasjon lagt inn ennå.'));
-  $('info-tekst').replaceChildren(...[preparatListe(rad), grunnlagListe(rad), info].filter(Boolean));
+  const merknad = rad.merknad ? h('p', { class: 'merknad' }, rad.merknad) : null;
+  $('info-tekst').replaceChildren(...[merknad, preparatListe(rad), grunnlagListe(rad), info].filter(Boolean));
   d.showModal();
 }
 

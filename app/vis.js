@@ -43,6 +43,7 @@ function treffTekst(p) {
 function medikamentrad(rad, visInfo, treff) {
   return h('div', { class: `rad k-${rad.klasse || 'default'}` },
     h('button', { type: 'button', class: 'navn', onclick: () => visInfo(rad) }, h('span', {}, rad.tittel),
+      rad.merknad ? h('small', { class: 'merknad' }, rad.merknad) : null,
       treff ? treffTekst(treff) : null),
     h('div', { class: 'dose' }, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null, verdi(rad.dose)),
     h('div', { class: 'volum' },

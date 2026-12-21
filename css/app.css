@@ -359,7 +359,11 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
 }
 
 .rad .navn .treff-navn { display: block; font-size: 0.8em; opacity: 0.75; }
-.rad .navn .treff-navn.advarsel { color: #8a3b00; font-weight: 600; opacity: 1; }
+/* Advarsler på etiketten: svart og halvfet med ⚠, lesbart på alle klassefargene. */
+.rad .navn .treff-navn.advarsel, .rad .navn .merknad { color: #000; font-weight: 700; opacity: 1; }
+.rad .navn .treff-navn.advarsel::before, .rad .navn .merknad::before { content: '⚠ '; }
+.rad .navn .merknad { display: block; font-size: 0.8em; text-align: left; }
+.info .merknad { margin: 0 0 0.8rem; color: #ffb74d; font-weight: 600; }
 .info .preparater p { margin: 0.2rem 0 0.4rem; }
 .info .andre-former { font-size: 0.9em; opacity: 0.8; }
 .info .andre-former span { font-weight: 600; }

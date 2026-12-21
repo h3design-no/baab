@@ -50,6 +50,7 @@ function annet(f) {
   if (f.dodvolum) deler.push(`+ ${f.dodvolum} dødvolum`);
   if (f.volumDesimaler !== undefined) deler.push(`${f.volumDesimaler} des. i volum`);
   if (f.visEnhet) deler.push(`vises i ${f.visEnhet}`);
+  if (f.merknad) deler.push(`merknad: «${f.merknad}»`);
   return deler.join(', ');
 }
 

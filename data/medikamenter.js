@@ -20,6 +20,8 @@
 //   styrke          '10 mg/ml'. Et regime kan ha egen styrke (f.eks. adrenalin til stans).
 //   navn, klasse, info   overstyrer medikamentets.
 //   tittel          vises i stedet for «navn styrke» (f.eks. kombinasjonspreparater).
+//   merknad         kort advarsel under navnet på raden og øverst i dialogen,
+//                   f.eks. 'Ikke > 24 t etter brannskaden (hyperkalemi)'.
 //   form            legemiddelformen som trekkes opp (standard 'injeksjon'; nasal bruker også
 //                   injeksjonsvæske). Preparater uten form i samme gruppe får merknad.
 //   minAlderMnd     under denne alderen vises «Nedre aldersgrense» i stedet for dose.
@@ -338,7 +340,11 @@ export const medikamenter = {
   suksametonium: {
     gruppe: 'Muskelrelaksantia',
     navn: 'Suksametonium', styrke: '10 mg/ml', klasse: 'nmbd', info: '',
-    regimer: { standard: { dose: '1–2 mg/kg', maks: '100 mg' } },
+    regimer: {
+      standard: { dose: '1–2 mg/kg', maks: '100 mg' },
+      // Brann-fanen: samme dose, med advarsel (hka).
+      brann: { dose: '1–2 mg/kg', maks: '100 mg', merknad: 'Ikke senere enn 24 t etter brannskaden (hyperkalemi)' },
+    },
   },
 
   tiopental: {

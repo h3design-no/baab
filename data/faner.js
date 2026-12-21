@@ -146,7 +146,7 @@ export const faner = [
       {
         type: 'tabell',
         rader: [
-          'propofol', 'ketamin', 'ketamin.nasal', 'tiopental', 'suksametonium', 'rokuronium',
+          'propofol', 'ketamin', 'ketamin.nasal', 'tiopental', 'suksametonium.brann', 'rokuronium',
           'fentanyl', 'alfentanil', 'diazepam', 'midazolam', 'glykopyrron', 'atropin', 'adrenalin',
           'ondansetron', 'lidokain', 'bupivakain',
         ],
