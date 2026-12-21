@@ -132,3 +132,12 @@ test('tekststørrelse: første besøk (ingenting lagret) gir standardtrinnet, ik
   assert.equal(lagretTrinn('9'), 2);
   assert.equal(lagretTrinn('x'), 2);
 });
+
+test('service workeren sletter bare BAABs egne cacher', () => {
+  const f = new Function('CACHE', `${sw.match(/function erGammelBaab[\s\S]*?\n}/)[0]}; return erGammelBaab;`)('baab-2-ny');
+  assert.equal(f('baab-2-ny'), false);
+  assert.equal(f('baab-2-gammel'), true);
+  assert.equal(f('pwa-cache'), true);
+  assert.equal(f('other-app'), false);
+  assert.match(sw, /navn\.filter\(erGammelBaab\)/);
+});

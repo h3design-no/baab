@@ -8,7 +8,7 @@
 // - Oppdatering: nettleseren sjekker service-worker.js ved hver åpning. Endres
 //   en fil, endres INNHOLD her (node tests/innhold.mjs), og den nye versjonen
 //   installeres i bakgrunnen. Siden som er åpen, får beskjed (app/felles.js).
-// - Ved aktivering slettes eldre cacher, også v1s «pwa-cache».
+// - Ved aktivering slettes BAABs eldre cacher, også v1s «pwa-cache», men ingen andre.
 //
 // VERSJON og INNHOLD skal være like app/versjon.js, INNHOLD skal stemme med
 // filene, og FILER skal liste hver fil som serveres (tests/pwa.test.js).
@@ -64,10 +64,16 @@ self.addEventListener('install', event => {
   );
 });
 
+// Bare BAABs egne, eldre cacher slettes (v2: baab-…, v1: pwa-cache). Andre
+// apper på samme adresse kan ha egne cacher.
+function erGammelBaab(navn) {
+  return navn !== CACHE && (navn.startsWith('baab-') || navn === 'pwa-cache');
+}
+
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(navn => Promise.all(navn.filter(n => n !== CACHE).map(n => caches.delete(n))))
+      .then(navn => Promise.all(navn.filter(erGammelBaab).map(n => caches.delete(n))))
       .then(() => self.clients.claim()),
   );
 });
