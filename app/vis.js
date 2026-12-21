@@ -39,7 +39,8 @@ function medikamentrad(rad, visInfo, treffNavn) {
       treffNavn ? h('small', { class: 'treff-navn' }, treffNavn) : null),
     h('div', { class: 'dose' }, rad.nåddMaks ? h('span', { class: 'maks', title: 'Maksdose nådd' }, 'maks') : null, verdi(rad.dose)),
     h('div', { class: 'volum' }, verdi(rad.volum)),
-    h('div', { class: 'perkg' }, verdi(rad.perKg)));
+    // En instruksjon («+ 4 ml NaCl») vises alltid; dose per kg kan skjules (bryteren «per kg»).
+    h('div', { class: rad.instruks ? 'instruks' : 'perkg' }, verdi(rad.perKg)));
 }
 
 // Medikamenttabell med søk og valg av rekkefølge (Medisiner-fanen).

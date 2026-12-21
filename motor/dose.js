@@ -105,6 +105,6 @@ export function beregnFastRad(rad, pasient) {
   }
   const [dose, volum, perKg] = kolonner;
   const grunnlag = [rad.etterAlder, rad.etterVekt].filter(Boolean).map(l => `Gjelder ${båndTekst(l, pasient)}`);
-  return { tittel: rad.tittel, klasse: rad.klasse || 'default', info: rad.info || '', dose, volum, perKg, grunnlag };
+  return { tittel: rad.tittel, klasse: rad.klasse || 'default', info: rad.info || '', dose, volum, perKg, grunnlag, instruks: Boolean(rad.instruks) };
 }
 

@@ -365,6 +365,8 @@ export const medikamenter = {
 // Rader der teksten står ferdig, uten utregning fra vekt. Kan velges etter
 // alder eller vekt med etterAlder / etterVekt (se motor/grenser.js).
 // kolonner: [dose, volum, per-kg-kolonnen]
+// instruks: true   per-kg-kolonnen er en instruksjon («via kammer»), ikke dose per kg,
+//                  og vises også når kolonnen for dose per kg er skjult
 
 export const fasteRader = {
   adrenalinAutoinjektor: {
@@ -380,13 +382,13 @@ export const fasteRader = {
   salbutamolSpray: {
     tittel: 'Salbutamol spray 0,1 mg/dose',
     info: 'Ventoline® spray via inhalasjonskammer: 0,1 mg/dose, 4–6 doser (NBF: 4–10 doser). Gjentas etter behov.',
-    kolonner: ['4-6 doser', '', 'via kammer'],
+    kolonner: ['4-6 doser', '', 'via kammer'], instruks: true,
   },
 
   adrenalinForstover: {
     // Brukes inntil videre for alle aldre – NBF har høyere doser (< 2 år 1–3 mg, > 2 år 5 mg).
     tittel: 'Adrenalin 1 mg/ml forstøver', klasse: 'vaso',
     info: 'Ved pusteproblem med luftveisødem / inspiratorisk stridor har β2-agonist ingen effekt.<br>Adrenalin 1 mg (1 ml av 1 mg/ml) i 4 ml saltvann som inhalasjon på forstøver (eHåndbok OUS).<br>Vurder intubasjon (erfaren anestesilege) ved uttalt stridor eller respirasjonsstans.',
-    kolonner: ['1 mg', '1 ml', '+ 4 ml NaCl'],
+    kolonner: ['1 mg', '1 ml', '+ 4 ml NaCl'], instruks: true,
   },
 };

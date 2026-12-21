@@ -73,7 +73,7 @@ test('medikamenter: hvert regime kan regnes ut for alle aldre og vekter', () => 
 
 test('faste rader: gyldige bånd, klasser og info', () => {
   for (const [id, rad] of Object.entries(fasteRader)) {
-    for (const k of Object.keys(rad)) assert.ok(['tittel', 'klasse', 'info', 'kolonner', 'etterAlder', 'etterVekt'].includes(k), `${id}: ukjent felt «${k}»`);
+    for (const k of Object.keys(rad)) assert.ok(['tittel', 'klasse', 'info', 'kolonner', 'etterAlder', 'etterVekt', 'instruks'].includes(k), `${id}: ukjent felt «${k}»`);
     assert.ok(KLASSER.includes(rad.klasse ?? 'default'), `${id}: ukjent klasse`);
     sjekkInfo(rad.info ?? '', id);
     const bånd = rad.etterAlder ?? rad.etterVekt;

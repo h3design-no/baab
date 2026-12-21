@@ -327,7 +327,7 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
   box-shadow: 2px 2px 3px 1px inset rgba(0, 0, 0, 0.6);
 }
 .rad .navn span { background: var(--etikett-bak, transparent); }
-.rad .dose, .rad .volum, .rad .perkg {
+.rad .dose, .rad .volum, .rad .perkg, .rad .instruks {
   color: var(--farge);
   font-weight: 500;
   text-align: right;
@@ -400,6 +400,8 @@ button.figur .figtittel { text-decoration: underline dotted; text-underline-offs
 /* Uten kolonnen for dose per kg (bryteren «per kg» nederst): to verdikolonner,
    og én linje per rad fra en smalere bredde. */
 .uten-perkg .rad .perkg { display: none; }
+/* En instruksjon i per-kg-kolonnen («+ 4 ml NaCl») skjules ikke: egen linje under verdiene. */
+.uten-perkg .rad .instruks { grid-column: 1 / -1; }
 .uten-perkg .rader { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @container (min-width: 21em) {
   .uten-perkg .rader { grid-template-columns: minmax(8em, 1fr) repeat(2, auto); column-gap: 0.6rem; }

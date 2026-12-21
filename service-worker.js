@@ -20,8 +20,8 @@
 // filene, og FILER skal liste hver fil som serveres (tests/pwa.test.js).
 
 const VERSJON = '2.0.0-dev.1';
-const INNHOLD = '038eb886b3ba30aa';
-const KODE = '0b043e36eb7316e4';
+const INNHOLD = 'fe011706e9d4259f';
+const KODE = 'e7c3492edba1e82e';
 const CACHE = `baab-${VERSJON}-${INNHOLD}`;
 
 const FILER = [
