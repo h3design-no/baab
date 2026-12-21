@@ -1,17 +1,21 @@
-// Service worker: gjør appen tilgjengelig uten nett.
+// Service worker: gjør appen tilgjengelig uten nett, og rask å starte.
 //
 // - Ved installasjon lastes ALLE filene appen trenger inn i en cache med
-//   versjonen i navnet. Da virker appen offline fra første besøk.
-// - Henting: nettet først (uten nettleserens HTTP-cache), med kort tidsavbrudd;
-//   cachen brukes bare når nettet ikke svarer. Svar fra nettet oppdaterer cachen.
+//   versjon og innholdshash i navnet. Da virker appen offline fra første besøk.
+// - Henting: cachen først. Appen starter like fort med og uten nett, og alle
+//   filene som vises, er fra samme versjon. Bare det som ikke er i cachen,
+//   hentes fra nettet.
+// - Oppdatering: nettleseren sjekker service-worker.js ved hver åpning. Endres
+//   en fil, endres INNHOLD her (node tests/innhold.mjs), og den nye versjonen
+//   installeres i bakgrunnen. Siden som er åpen, får beskjed (app/felles.js).
 // - Ved aktivering slettes eldre cacher, også v1s «pwa-cache».
 //
-// VERSJON skal være lik app/versjon.js (tests/pwa.test.js sjekker det), og
-// FILER skal liste hver fil som serveres (samme test).
+// VERSJON og INNHOLD skal være like app/versjon.js, INNHOLD skal stemme med
+// filene, og FILER skal liste hver fil som serveres (tests/pwa.test.js).
 
 const VERSJON = '2.0.0-dev.1';
-const CACHE = `baab-${VERSJON}`;
-const TIDSAVBRUDD_MS = 4000;
+const INNHOLD = '827ccbdba6240ab4';
+const CACHE = `baab-${VERSJON}-${INNHOLD}`;
 
 const FILER = [
   './',
@@ -70,30 +74,14 @@ self.addEventListener('activate', event => {
   );
 });
 
-function medTidsavbrudd(løfte, ms) {
-  return new Promise((ok, feil) => {
-    const t = setTimeout(() => feil(new Error('tidsavbrudd')), ms);
-    løfte.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); feil(e); });
-  });
-}
-
 self.addEventListener('fetch', event => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    try {
-      const svar = await medTidsavbrudd(fetch(req, { cache: 'no-store' }), TIDSAVBRUDD_MS);
-      // Lagres uten spørrestreng, så sloyfe.html?alder=… ikke gir én kopi per pasient.
-      if (svar.ok) await cache.put(url.origin + url.pathname, svar.clone());
-      return svar;
-    } catch {
-      // sloyfe.html?alder=… skal treffe sloyfe.html i cachen
-      const lagret = await cache.match(req, { ignoreSearch: true });
-      if (lagret) return lagret;
-      throw new Error(`Ikke tilgjengelig uten nett: ${url.pathname}`);
-    }
+    // sloyfe.html?alder=… skal treffe sloyfe.html i cachen
+    const lagret = await caches.match(req, { cacheName: CACHE, ignoreSearch: true });
+    return lagret || fetch(req);
   })());
 });

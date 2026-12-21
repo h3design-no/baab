@@ -499,3 +499,31 @@ dialog.info .mangler { color: var(--dempet); font-style: italic; }
   .faner { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }
   .faner button { padding: 0.5rem 0.3rem; border-radius: 0.5rem 0.5rem 0 0; }
 }
+
+/* Beskjed om ny versjon (app/felles.js) */
+.oppdatering {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.6rem;
+  background: #0d47a1;
+  color: #fff;
+  box-shadow: 0 0.2rem 1rem rgb(0 0 0 / 0.5);
+}
+.oppdatering button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #0d47a1;
+  font: inherit;
+  font-weight: 700;
+}

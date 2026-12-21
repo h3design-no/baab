@@ -7,7 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { VERSJON } from '../app/versjon.js';
+import { VERSJON, INNHOLD } from '../app/versjon.js';
+import { beregnInnhold, lagretInnhold } from './innhold.mjs';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const les = f => readFileSync(join(ROT, f), 'utf8');
@@ -43,6 +44,16 @@ const HTML = SERVERT.filter(f => f.endsWith('.html'));
 
 test('versjonen i service-worker.js er lik app/versjon.js', () => {
   assert.equal(sw.match(/const VERSJON = '([^']+)'/)[1], VERSJON);
+});
+
+// Service workeren serverer fra cachen først. Uten ny hash ville en rettet dose
+// aldri nådd en telefon som allerede har appen.
+test('innholdshashen stemmer med filene (ellers: node tests/innhold.mjs)', () => {
+  const ny = beregnInnhold();
+  assert.deepEqual(lagretInnhold(), { 'service-worker.js': ny, 'app/versjon.js': ny },
+    'filer er endret uten ny hash: kjør node tests/innhold.mjs');
+  assert.equal(INNHOLD, ny);
+  assert.match(sw, /const CACHE = `baab-\$\{VERSJON\}-\$\{INNHOLD\}`;/);
 });
 
 test('forhåndscachen har nøyaktig filene appen bruker', () => {
