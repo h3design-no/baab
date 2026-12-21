@@ -26,10 +26,11 @@ export function skaler(verdi, type, fastTrinn) {
   return { num: parseFloat((verdi / 1000 ** i).toFixed(2)), enhet: TRINN[type][i] };
 }
 
-// [{num, enhet}] → '75 - 450 μg', '0,7 - 1 mg' eller '15 μg'
+// [{num, enhet}] → '75 - 450 μg', '0,7 - 1 mg' eller '15 μg'.
+// Like ender (begge nådde maksdosen) vises som ett tall: '400 mg', ikke '400 - 400 mg'.
 export function intervall(deler) {
   const [a, b] = deler;
-  if (!b) return `${tall(a.num)} ${a.enhet}`;
+  if (!b || (a.enhet === b.enhet && a.num === b.num)) return `${tall(a.num)} ${a.enhet}`;
   if (a.enhet === b.enhet) return `${tall(a.num)} - ${tall(b.num)} ${b.enhet}`;
   // Ulike trinn (f.eks. 700 μg og 1 mg): det laveste vises i det høyestes trinn.
   return `${tall(a.num / 1000)} - ${tall(b.num)} ${b.enhet}`;
@@ -38,13 +39,15 @@ export function intervall(deler) {
 // Volum i ml → '1,5 ml' / '0,2 - 0,9 ml'.
 //   volumDesimaler 0, 1 (standard) eller 2. Barn ≤ 5 kg får én desimal mer, høyst 2.
 //   dodvolumMl legges til hvert volum og vises da alltid med 2 desimaler.
+//   Like ender etter avrunding vises som ett tall: '1 ml', ikke '1 - 1 ml'.
 export function volum(ml, { volumDesimaler, dodvolumMl, vektKg }) {
   let r = volumDesimaler === 0 ? 1 : volumDesimaler === 2 ? 100 : 10;
   if (vektKg <= 5 && r <= 10) r *= 10;
   const en = dodvolumMl
     ? v => Math.round((v + dodvolumMl) * 100) / 100
     : v => Math.round(v * r) / r;
-  return ml.map(v => tall(en(v))).join(' - ') + ' ml';
+  const vist = [...new Set(ml.map(v => tall(en(v))))];
+  return vist.join(' - ') + ' ml';
 }
 
 // Kort mg/ml-visning brukt i sløyfeguiden (uendret fra v1 sloyfe.html):

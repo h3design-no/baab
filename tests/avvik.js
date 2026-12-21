@@ -112,6 +112,14 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'like-ender',
+    felt: ['dose', 'dose_volume'],
+    forvent: v1 => v1.replace(/^(\S+) - \1 /, '$1 '),
+    grunn: 'Når begge ender av et intervall viser samme tall (maksdosen nådd, eller små volum som rundes likt), '
+      + 'viste v1 «400 - 400 mg» og «0,1 - 0,1 ml». v2 viser «400 mg» og «0,1 ml».',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,

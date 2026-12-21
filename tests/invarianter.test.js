@@ -57,8 +57,10 @@ test('medikamenter: dose, maks, volum og visning henger sammen', () => {
             // Vist volum ligger innenfor avrundingen av det utregnede (pluss dødvolum)
             const dv = r.dodvolum ? tolkMengde(r.dodvolum).verdier[0] / 1000 : 0;
             const vist = tallI(rad.volum);
-            assert.equal(vist.length, rad.volumMl.length, `${hvor}: antall volum`);
-            vist.forEach((v, i) => {
+            // To like ender vises som ett tall (se intervall og volum i motor/format.js).
+            assert.ok(vist.length === rad.volumMl.length || vist.length === 1, `${hvor}: antall volum`);
+            rad.volumMl.forEach((_, i) => {
+              const v = vist[Math.min(i, vist.length - 1)];
               assert.ok(Math.abs(v - (rad.volumMl[i] + dv)) <= 0.5 + 1e-9, `${hvor}: vist volum ${v} langt fra ${rad.volumMl[i] + dv}`);
               const presisjon = Math.abs(v - (rad.volumMl[i] + dv));
               assert.ok(presisjon <= 0.05 + 1e-9 || rad.volumMl[i] >= 1, `${hvor}: små volum skal ha minst én desimal (${v} for ${rad.volumMl[i]})`);
@@ -72,7 +74,9 @@ test('medikamenter: dose, maks, volum og visning henger sammen', () => {
           const trinn = enheter.indexOf(m[3]);
           assert.ok(trinn >= 0, `${hvor}: ukjent enhet «${m[3]}»`);
           const visteGrunn = [m[1], m[2]].filter(Boolean).map(Number).map(x => x * 1000 ** trinn);
-          visteGrunn.forEach((x, i) => {
+          assert.ok(!/^(\S+) - \1 /.test(rad.dose) && !/^(\S+) - \1 /.test(rad.volum ?? ''), `${hvor}: like ender «${rad.dose}» «${rad.volum}»`);
+          rad.doseGrunn.forEach((_, i) => {
+            const x = visteGrunn[Math.min(i, visteGrunn.length - 1)];
             assert.ok(Math.abs(x - rad.doseGrunn[i]) <= 0.005 * 1000 ** trinn + 1e-9, `${hvor}: vist dose ${x} ≠ ${rad.doseGrunn[i]}`);
           });
           n++;
