@@ -82,7 +82,7 @@ export const medikamenter = {
 
   amiodaron: {
     gruppe: 'Vasoaktive og antiarytmika',
-    navn: 'Amiodaron', styrke: '50 mg/ml', info: 'Cordarone',
+    navn: 'Amiodaron', styrke: '50 mg/ml', info: '',
     regimer: {
       dose1: { dose: '5 mg/kg', maks: '300 mg' },
       dose2: { dose: '5 mg/kg', maks: '150 mg' },
@@ -103,7 +103,7 @@ export const medikamenter = {
 
   bupivakain: {
     gruppe: 'Lokalanestetika',
-    navn: 'Bupivakain', styrke: '2,5 mg/ml', klasse: 'local', info: 'Marcain',
+    navn: 'Bupivakain', styrke: '2,5 mg/ml', klasse: 'local', info: '',
     regimer: { standard: { dose: '2,5 mg/kg' } },
   },
 
@@ -128,7 +128,7 @@ export const medikamenter = {
 
   cisatrakurium: {
     gruppe: 'Muskelrelaksantia',
-    navn: 'Cisatrakurium', styrke: '2 mg/ml', klasse: 'nmbd', info: 'Nimbex',
+    navn: 'Cisatrakurium', styrke: '2 mg/ml', klasse: 'nmbd', info: '',
     regimer: { standard: { dose: '0,15 mg/kg', maks: '100 mg' } },
   },
 
@@ -160,7 +160,7 @@ export const medikamenter = {
     regimer: {
       nasal: {
         navn: 'Deksmedetomidin (nasal)*', dose: '2–4 μg/kg', maks: '200 μg', dodvolum: '0,1 ml',
-        info: 'Dexdor, * Doseringsvolum for nasal administrasjon er oppgitt inkludert dødvolum på 0,1 ml',
+        info: '* Doseringsvolum for nasal administrasjon er oppgitt inkludert dødvolum på 0,1 ml',
       },
     },
   },
@@ -180,7 +180,7 @@ export const medikamenter = {
 
   fibrinogen: {
     gruppe: 'Blod og koagulasjon',
-    navn: 'Fibrinogen', styrke: '20 mg/ml', info: 'Fibryga, Riastap',
+    navn: 'Fibrinogen', styrke: '20 mg/ml', info: '',
     regimer: { standard: { dose: '35–70 mg/kg', maks: '5 g' } },
   },
 
@@ -217,7 +217,7 @@ export const medikamenter = {
 
   ketorolak: {
     gruppe: 'Paracetamol og NSAID',
-    navn: 'Ketorolak', styrke: '30 mg/ml', info: 'Toradol',
+    navn: 'Ketorolak', styrke: '30 mg/ml', info: '',
     regimer: { standard: { dose: '0,5–0,6 mg/kg', maks: '30 mg', minAlderMnd: 12 } },
   },
 
@@ -241,7 +241,7 @@ export const medikamenter = {
 
   metronidazol: {
     gruppe: 'Antibiotika',
-    navn: 'Metronidazol', styrke: '5 mg/ml', info: 'Flagyl',
+    navn: 'Metronidazol', styrke: '5 mg/ml', info: '',
     regimer: { standard: { dose: '20 mg/kg', maks: '1500 mg' } },
   },
 
@@ -278,7 +278,7 @@ export const medikamenter = {
 
   parekoksib: {
     gruppe: 'Paracetamol og NSAID',
-    navn: 'Parekoksib', styrke: '10 mg/ml', info: 'Dynastat',
+    navn: 'Parekoksib', styrke: '10 mg/ml', info: '',
     regimer: { standard: { dose: '1 mg/kg', maks: '40 mg', minAlderMnd: 12 } },
   },
 
@@ -293,7 +293,7 @@ export const medikamenter = {
     // Kombinasjonspreparat: glykopyrron 0,5 mg/ml + neostigmin 2,5 mg/ml. Dosen og
     // volumet regnes ut fra neostigmin (styrke); tittelen viser begge styrkene.
     navn: 'Robinul-Neostigmin', tittel: 'Robinul-Neostigmin 0,5/2,5 mg/ml',
-    styrke: '2,5 mg/ml', klasse: 'antinmbd', info: 'Copneg',
+    styrke: '2,5 mg/ml', klasse: 'antinmbd', info: '',
     regimer: { standard: { dose: '0,05 mg/kg', maks: '5 mg' } },
   },
 
@@ -324,7 +324,7 @@ export const medikamenter = {
     regimer: {
       nasal: {
         navn: 'Sufentanil (nasal)*', dose: '2 μg/kg', dodvolum: '0,1 ml',
-        info: 'Sufentanil, * Doseringsvolum for nasal administrasjon er oppgitt inkludert dødvolum på 0,1 ml',
+        info: '* Doseringsvolum for nasal administrasjon er oppgitt inkludert dødvolum på 0,1 ml',
       },
     },
   },
@@ -337,7 +337,7 @@ export const medikamenter = {
 
   suksametonium: {
     gruppe: 'Muskelrelaksantia',
-    navn: 'Suksametonium', styrke: '10 mg/ml', klasse: 'nmbd', info: 'Curacit',
+    navn: 'Suksametonium', styrke: '10 mg/ml', klasse: 'nmbd', info: '',
     regimer: { standard: { dose: '1–2 mg/kg', maks: '100 mg' } },
   },
 
@@ -349,7 +349,7 @@ export const medikamenter = {
 
   traneksamsyre: {
     gruppe: 'Blod og koagulasjon',
-    navn: 'Traneksamsyre', styrke: '100 mg/ml', info: 'Cyklokapron, Pilexam',
+    navn: 'Traneksamsyre', styrke: '100 mg/ml', info: '',
     regimer: { standard: { dose: '15 mg/kg', maks: '1500 mg' } },
   },
 

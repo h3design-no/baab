@@ -149,6 +149,16 @@ export const avvik = [
     status: 'godkjent',
   },
   {
+    id: 'preparatnavn-fra-info',
+    felt: ['dialogText'],
+    forvent: v1 => (/^(Cordarone|Marcain|Nimbex|Toradol|Flagyl|Dynastat|Fibryga, Riastap|Cyklokapron, Pilexam|Curacit|Copneg)$/.test(v1)
+      ? '' : v1.replace(/^(Dexdor|Sufentanil), \* /, '* ')),
+    grunn: 'Infotekster som bare var preparatnavn («Marcain», «Fibryga, Riastap» …) er flyttet til preparatlista '
+      + '(data/preparater.js, fra FEST), som vises i dialogen og finnes ved søk. «Dexdor, » og «Sufentanil, » '
+      + 'er fjernet foran merknaden om dødvolum.',
+    status: 'godkjent',
+  },
+  {
     id: 'alder-1-maaned',
     felt: [],
     forvent: v1 => v1,
