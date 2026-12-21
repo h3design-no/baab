@@ -10,7 +10,7 @@ import { velg, båndTekst } from './grenser.js';
 // Felt som kan stå på medikamentet og overstyres i regimet eller i et bånd.
 export const FELT = [
   'navn', 'styrke', 'klasse', 'info', 'kilde', 'dose', 'maks', 'minAlderMnd',
-  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett',
+  'volumDesimaler', 'dodvolum', 'visEnhet', 'etikett', 'tittel',
 ];
 
 // Slår sammen medikament → regime → alders-/vektbånd til ett sett felt.
@@ -35,7 +35,7 @@ export function løsRegime(med, regimNavn, pasient) {
 // bak dem (doseGrunn i μg/μmol, volumMl), slik at sløyfeguiden kan bruke tallene.
 export function beregnDose(med, regimNavn, pasient) {
   const r = løsRegime(med, regimNavn, pasient);
-  const tittel = r.styrke ? `${r.navn} ${r.styrke}` : r.navn;
+  const tittel = r.tittel ?? (r.styrke ? `${r.navn} ${r.styrke}` : r.navn);
   const klasse = r.klasse || 'default';
   const info = r.info || '';
 

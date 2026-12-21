@@ -4,4 +4,4 @@ export const VERSJON = '2.0.0-dev.1';
 
 // Hash av alle forhåndscachede filer, satt av `node tests/innhold.mjs`.
 // Står også i service-worker.js; se forklaringen i tests/innhold.mjs.
-export const INNHOLD = '1cf156c3179a1f2d';
+export const INNHOLD = '398c340274e13963';

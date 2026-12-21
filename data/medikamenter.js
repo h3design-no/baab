@@ -18,6 +18,7 @@
 //   maks            høyeste dose, f.eks. '200 μg'. Gjelder hver ende av intervallet.
 //   styrke          '10 mg/ml'. Et regime kan ha egen styrke (f.eks. adrenalin til stans).
 //   navn, klasse, info   overstyrer medikamentets.
+//   tittel          vises i stedet for «navn styrke» (f.eks. kombinasjonspreparater).
 //   minAlderMnd     under denne alderen vises «Nedre aldersgrense» i stedet for dose.
 //   volumDesimaler  0, 1 (standard) eller 2 desimaler i volumet. Barn ≤ 5 kg får én mer.
 //   dodvolum        '0,1 ml' legges til volumet (nasal administrasjon).
@@ -286,8 +287,10 @@ export const medikamenter = {
 
   robinulNeostigmin: {
     gruppe: 'Reversering',
-    // Navnet er overført uendret fra v1 og blir «Robinul/Neostigmin 0,5 / 2,5 mg/ml».
-    navn: 'Robinul/Neostigmin 0,5 /', styrke: '2,5 mg/ml', klasse: 'antinmbd', info: 'Copneg',
+    // Kombinasjonspreparat: glykopyrron 0,5 mg/ml + neostigmin 2,5 mg/ml. Dosen og
+    // volumet regnes ut fra neostigmin (styrke); tittelen viser begge styrkene.
+    navn: 'Robinul-Neostigmin', tittel: 'Robinul-Neostigmin 0,5/2,5 mg/ml',
+    styrke: '2,5 mg/ml', klasse: 'antinmbd', info: 'Copneg',
     regimer: { standard: { dose: '0,05 mg/kg', maks: '5 mg' } },
   },
 

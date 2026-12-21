@@ -26,6 +26,7 @@ function masseTilMmol(tekst, perKg = '') {
 
 // Titler der formelen er flyttet ut i grunnlaget (vises ved trykk på verdien).
 const NYE_TITLER = [
+  [/^Robinul\/Neostigmin 0\.5 \/ 2\.5 mg\/ml$/, 'Robinul-Neostigmin 0,5/2,5 mg/ml'],
   [/^TV 6-8 ml\/kg$/, 'TV'],
   [/^Blodvolum \d+ ml\/kg$/, 'Blodvolum'],
   [/^Urinproduksjon [\d.,]+ ml\/kg\/t$/, 'Urinproduksjon'],
@@ -44,7 +45,8 @@ export const avvik = [
     felt: ['title'],
     forvent: v1 => NYE_TITLER.find(([re]) => re.test(v1))?.[1] ?? v1,
     grunn: 'Formelen er tatt ut av overskriften («TV 6-8 ml/kg» → «TV», «Parkland: Ringer-Ac.» → «Ringer-Ac.»; '
-      + 'dessuten «Tube størrelse» → «Tube») '
+      + 'dessuten «Tube størrelse» → «Tube» og «Robinul/Neostigmin 0,5 / 2,5 mg/ml» → '
+      + '«Robinul-Neostigmin 0,5/2,5 mg/ml») '
       + 'og vises i stedet som grunnlag ved trykk eller hover på verdien, sammen med pasientens tall og '
       + 'hvilket alders-/vektbånd et oppslag traff. Verdiene er uendret.',
     status: 'godkjent',

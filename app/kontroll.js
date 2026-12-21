@@ -63,7 +63,7 @@ function medikamentrader() {
         : f.dose;
       rader.push([
         h('code', {}, `${id}.${rn}`),
-        `${f.navn}${f.styrke ? ` ${f.styrke}` : ''}`,
+        f.tittel ? `${f.tittel} (styrke i utregningen: ${f.styrke})` : `${f.navn}${f.styrke ? ` ${f.styrke}` : ''}`,
         f.klasse ?? 'default',
         med.gruppe ?? h('span', { class: 'mangler' }, 'mangler'),
         dose,
