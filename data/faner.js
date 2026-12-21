@@ -153,6 +153,11 @@ export const faner = [
       },
       { type: 'overskrift', tekst: 'Væskebehov første døgn' },
       { type: 'tall', rader: ['brann'] },
+      {
+        type: 'merknad',
+        tekst: 'Tiden regnes fra skadetidspunktet, ikke fra innleggelsen. Trekk fra væske som alt er gitt, og ta igjen '
+          + 'et etterslep i løpet av 1–2 timer. Formelen er et grovt anslag: styr infusjonen etter timediuresen (OUS).',
+      },
       { type: 'overskrift', tekst: 'Diurese' },
       { type: 'tall', rader: ['brannDiurese'] },
     ],

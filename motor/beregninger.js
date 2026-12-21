@@ -152,7 +152,11 @@ export function brann(p) {
   const neste16 = (parkland / 2) / 16;
   const hs50 = hollidaySegarMlDøgn(p.vektKg) / 2;
   const formel = [`Parkland: ${k.mlPerKgPerProsent} ml/kg/% × ${kg(p)} × ${tall(b)} %`];
-  const fordeling = ['Halvparten de første 8 t, resten de neste 16 t'];
+  const fordeling = [
+    'Halvparten de første 8 t, resten de neste 16 t',
+    'Regnet fra skadetidspunktet, ikke fra innleggelsen',
+    'Forutsetter at ingen væske er gitt: trekk fra det som er gitt, og ta igjen et etterslep i løpet av 1–2 t (OUS)',
+  ];
 
   if (p.vektKg > k.grenseKg) {
     return [
