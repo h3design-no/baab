@@ -52,6 +52,7 @@ function næreTall(x, y) {
   const a = x.match(tall) ?? [];
   const b = y.match(tall) ?? [];
   return a.every((t, i) => {
+    if (t !== b[i] && Number(t) === Number(b[i])) return false;   // «00» mot «0» er ikke samme tall
     const d = Math.max((t.split('.')[1] ?? '').length, (b[i].split('.')[1] ?? '').length);
     return Math.abs(Number(t) - Number(b[i])) <= 10 ** -d + 1e-9;
   });
@@ -153,7 +154,7 @@ test('alle faner: hver alder × anslått vekt og 1–150 kg og desimalvekter', (
       const v2 = v2Faner(p);
       assert.deepEqual(Object.keys(v2), Object.keys(v1));
       for (const fane of Object.keys(v1)) {
-        const desimal = DESIMALVEKTER.includes(vekt) || !Number.isInteger(v1vekt);
+        const desimal = DESIMALVEKTER.includes(vekt) || !Number.isInteger(Number(v1vekt));
         sammenlign(fane, v1[fane], v2[fane], `${mnd} mnd, ${vekt ?? '~'} kg:`, desimal, p);
       }
       n++;
