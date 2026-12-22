@@ -71,7 +71,7 @@ export const blodvolum = [
 export const luftvei = [
   // Første rad gjelder bare nyfødte (0 måneder); fra 1 måned gjelder raden under.
   // Bekreftet av hka (v1-kommentaren «0–9 mo» stemte ikke med koden, som er riktig).
-  { opptilÅr: 0, tube: '3', lengde: '9-11', blad: '1', maske: '00', svelgtube: 'Blå (00)' },
+  { opptilÅr: 0, tube: '3', lengde: '9-11', blad: '1', maske: '0', svelgtube: 'Blå (00)' },
   { opptilÅr: 1, tube: '3,5', lengde: '11', blad: '1', maske: '0', svelgtube: 'Grå (0)' },
   { opptilÅr: 3, tube: '4', lengde: '13', blad: '1-2', maske: '1', svelgtube: 'Brun (1)' },
   { opptilÅr: 5, tube: '4,5', lengde: '14', blad: '2', maske: '1', svelgtube: 'Hvit (1,5)' },

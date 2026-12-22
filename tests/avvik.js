@@ -447,6 +447,15 @@ export const avvik = [
     brukesIkkeAvRader: true,
   },
   {
+    id: 'maske-nyfodt',
+    tittel: /^Maske$/,
+    felt: ['dose'],
+    forvent: v1 => v1.replace(/^# 00$/, '# 0'),
+    grunn: 'Ansiktsmaske 00 ved 0 måneder er størrelsen for premature. BAAB gjelder fullbårne barn fra 2,5 kg, '
+      + 'så nyfødte får maske 0 (hka). Funn P5.',
+    status: 'godkjent',
+  },
+  {
     id: 'vektestimat-vekststudien',
     felt: [],
     forvent: v1 => v1,
